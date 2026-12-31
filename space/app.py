@@ -4,7 +4,7 @@ import gradio as gr
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-REPO = "saisanirose/tinygemma3"
+REPO = "saisanirose/g3scratch-7m"
 tok = AutoTokenizer.from_pretrained(REPO)
 model = AutoModelForCausalLM.from_pretrained(REPO).eval()
 
@@ -24,11 +24,11 @@ demo = gr.Interface(
         gr.Slider(20, 300, value=150, step=10, label="Max new tokens"),
         gr.Slider(0.0, 1.5, value=0.8, step=0.05, label="Temperature"),
     ],
-    outputs=gr.Textbox(label="TinyGemma continues..."),
-    title="TinyGemma: Gemma 3 built from scratch",
+    outputs=gr.Textbox(label="G3Scratch continues..."),
+    title="G3Scratch: Gemma 3 built from scratch",
     description="A tiny model with Gemma 3's architecture (5:1 local/global attention, QK-norm, "
     "sandwich norms, GeGLU), trained from random weights on TinyStories. "
-    "Code: https://github.com/sanikacentric/gemma3-from-scratch",
+    "Code: https://github.com/sanikacentric/gemma3-arch-from-scratch",
 )
 
 if __name__ == "__main__":

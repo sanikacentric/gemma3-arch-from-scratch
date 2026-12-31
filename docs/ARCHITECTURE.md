@@ -1,7 +1,7 @@
 # Gemma 3 from scratch: an architecture walkthrough
 
 Source paper: *Gemma 3 Technical Report*, Gemma Team, Google DeepMind (2025), arXiv:2503.19786.
-Every section points to the code in `src/tinygemma/model.py`.
+Every section points to the code in `src/g3scratch/model.py`.
 
 ## The big picture
 
@@ -99,4 +99,4 @@ time gives the same logits as one full forward pass.
 3. converting to HF and back is lossless.
 
 So the published checkpoint runs on stock `transformers`, and you can also import Google's
-`gemma-3-270m` weights into this code with `tinygemma.hf_export.from_hf`.
+`gemma-3-270m` weights into this code with `g3scratch.hf_export.from_hf`.

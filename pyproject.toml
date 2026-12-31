@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "tinygemma"
+name = "g3scratch"
 version = "0.1.0"
 description = "The Gemma 3 decoder architecture, built from scratch in PyTorch, trained, and published to Hugging Face."
 readme = "README.md"
@@ -24,13 +24,13 @@ hf = ["transformers>=4.50", "huggingface_hub>=0.23"]
 dev = ["pytest", "ruff", "transformers>=4.50", "huggingface_hub>=0.23"]
 
 [project.scripts]
-tinygemma = "tinygemma.cli:main"
+g3scratch = "g3scratch.cli:main"
 
 [project.urls]
-Repository = "https://github.com/sanikacentric/gemma3-from-scratch"
+Repository = "https://github.com/sanikacentric/gemma3-arch-from-scratch"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tinygemma"]
+packages = ["src/g3scratch"]
 
 [tool.ruff]
 line-length = 100

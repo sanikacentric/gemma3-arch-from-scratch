@@ -10,16 +10,16 @@ lint:
 	ruff check src tests && ruff format --check src tests
 
 data:
-	tinygemma prepare-data --out data --max-docs 200000
+	g3scratch prepare-data --out data --max-docs 200000
 
 train:
-	tinygemma train --config configs/tiny.yaml
+	g3scratch train --config configs/tiny.yaml
 
 sample:
-	tinygemma generate --checkpoint runs/tiny/best --prompt "Once upon a time"
+	g3scratch generate --checkpoint runs/tiny/best --prompt "Once upon a time"
 
 export:
-	tinygemma export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/tinygemma3
+	g3scratch export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/g3scratch-7m
 
 push: export
-	tinygemma push --folder hf_export --repo-id saisanirose/tinygemma3
+	g3scratch push --folder hf_export --repo-id saisanirose/g3scratch-7m

@@ -1,7 +1,7 @@
-# TinyGemma: Gemma 3, built from scratch
+# G3Scratch: Gemma 3, built from scratch
 
-[![CI](https://github.com/sanikacentric/gemma3-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/sanikacentric/gemma3-from-scratch/actions)
-[![Model on HF](https://img.shields.io/badge/%F0%9F%A4%97-saisanirose%2Ftinygemma3-yellow)](https://huggingface.co/saisanirose/tinygemma3)
+[![CI](https://github.com/sanikacentric/gemma3-arch-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/sanikacentric/gemma3-arch-from-scratch/actions)
+[![Model on HF](https://img.shields.io/badge/%F0%9F%A4%97-saisanirose%2Fg3scratch--7m-yellow)](https://huggingface.co/saisanirose/g3scratch-7m)
 
 A from-scratch PyTorch implementation of Google DeepMind's **Gemma 3** decoder
 ([Gemma 3 Technical Report, arXiv:2503.19786](https://arxiv.org/abs/2503.19786)), trained
@@ -35,7 +35,7 @@ Full walkthrough, including how Gemma 3 differs from Mistral 7B: **[docs/ARCHITE
 
 ## Production features
 
-- Installable package with a `tinygemma` CLI (`info`, `prepare-data`, `train`, `generate`, `export-hf`, `push`)
+- Installable package with a `g3scratch` CLI (`info`, `prepare-data`, `train`, `generate`, `export-hf`, `push`)
 - YAML training configs; AdamW with warmup + cosine decay, gradient accumulation, clipping, bf16 autocast, optional `torch.compile`
 - Checkpoints in `safetensors`; resuming restores optimizer, RNG and best-loss state, so an interrupted run ends bit-for-bit identical to an uninterrupted one; every checkpoint folder includes its tokenizer; JSONL metrics
 - Byte-level BPE tokenizer trained from scratch, saved as `tokenizer.json`
@@ -47,15 +47,15 @@ Full walkthrough, including how Gemma 3 differs from Mistral 7B: **[docs/ARCHITE
 ## Quick start
 
 ```bash
-git clone https://github.com/sanikacentric/gemma3-from-scratch && cd gemma3-from-scratch
+git clone https://github.com/sanikacentric/gemma3-arch-from-scratch && cd gemma3-arch-from-scratch
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,data]"
 pytest -q                          # 19 passed
 
-tinygemma info --preset tiny       # 7.8M params, layer pattern L L L L L G
-tinygemma prepare-data --out data  # downloads TinyStories, trains an 8k BPE tokenizer
-tinygemma train --config configs/tiny.yaml
-tinygemma generate --checkpoint runs/tiny/best --prompt "Once upon a time"
+g3scratch info --preset tiny       # 7.8M params, layer pattern L L L L L G
+g3scratch prepare-data --out data  # downloads TinyStories, trains an 8k BPE tokenizer
+g3scratch train --config configs/tiny.yaml
+g3scratch generate --checkpoint runs/tiny/best --prompt "Once upon a time"
 ```
 
 Presets: `tiny` (7.8M, laptop CPU / Apple Silicon), `small` (50M, one GPU or a Colab T4),
@@ -69,16 +69,16 @@ The model is published under the Hugging Face account `saisanirose`.
 
 ```bash
 huggingface-cli login
-tinygemma export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/tinygemma3
-tinygemma push --folder hf_export --repo-id saisanirose/tinygemma3
+g3scratch export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/g3scratch-7m
+g3scratch push --folder hf_export --repo-id saisanirose/g3scratch-7m
 ```
 
 Then anyone can run it with stock Transformers:
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
-tok = AutoTokenizer.from_pretrained("saisanirose/tinygemma3")
-model = AutoModelForCausalLM.from_pretrained("saisanirose/tinygemma3")
+tok = AutoTokenizer.from_pretrained("saisanirose/g3scratch-7m")
+model = AutoModelForCausalLM.from_pretrained("saisanirose/g3scratch-7m")
 ```
 
 **Demo Space:** create a Gradio Space on the free *CPU Basic* hardware and upload the three files in `space/`.
@@ -86,7 +86,7 @@ model = AutoModelForCausalLM.from_pretrained("saisanirose/tinygemma3")
 ## Project layout
 
 ```
-src/tinygemma/
+src/g3scratch/
   config.py      GemmaConfig + presets
   model.py       the Gemma 3 decoder (start reading here)
   generate.py    sampling (temperature / top-k / top-p) with KV cache
@@ -95,7 +95,7 @@ src/tinygemma/
   train.py       training loop and checkpoints
   hf_export.py   convert to/from transformers Gemma3ForCausalLM, push to Hub
   card.py        model card template
-  cli.py         `tinygemma` command
+  cli.py         `g3scratch` command
 tests/           unit, parity and end-to-end tests
 configs/         tiny.yaml, small.yaml
 space/           Gradio demo for Hugging Face Spaces

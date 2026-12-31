@@ -5,9 +5,9 @@ import json
 import pytest
 import torch
 
-from tinygemma.cli import main
-from tinygemma.data import prepare
-from tinygemma.train import TrainConfig, load_model, train
+from g3scratch.cli import main
+from g3scratch.data import prepare
+from g3scratch.train import TrainConfig, load_model, train
 
 STORY = (
     "Once upon a time there was a little cat named Tom. Tom liked to play in the sun. "
@@ -81,7 +81,7 @@ def test_export_loads_in_transformers(run, tmp_path):
     pytest.importorskip("transformers")
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    from tinygemma.hf_export import export
+    from g3scratch.hf_export import export
 
     _, best = run
     out = export(best, tmp_path / "hf", repo_id="saisanirose/test")

@@ -24,8 +24,8 @@ What I built:
 The part I'm proudest of is the parity test. A from-scratch model that only "looks like it
 works" teaches you less than one you can *prove* matches the reference.
 
-🤗 Model: https://huggingface.co/saisanirose/tinygemma3
-💻 Code: https://github.com/sanikacentric/gemma3-from-scratch
+🤗 Model: https://huggingface.co/saisanirose/g3scratch-7m
+💻 Code: https://github.com/sanikacentric/gemma3-arch-from-scratch
 📄 Paper: Gemma 3 Technical Report (arXiv:2503.19786)
 
 What architecture should I rebuild next?
