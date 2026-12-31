@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 880" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .t{font-size:15px;fill:#0f172a}
+      .s{font-size:12.5px;fill:#475569}
+      .h{font-size:20px;font-weight:700;fill:#0f172a}
+      .hh{font-size:14px;font-weight:700;fill:#334155;letter-spacing:.06em}
+      .box{rx:10;stroke-width:1.5}
+      .ln{stroke:#475569;stroke-width:1.6;fill:none;marker-end:url(#arr)}
+    </style>
+  </defs>
+  <rect width="1400" height="880" fill="#ffffff"/>
+  <text x="40" y="44" class="h">G3Scratch — the Gemma 3 decoder architecture, built from scratch (7.8M-parameter "tiny" preset)</text>
+  <text x="40" y="68" class="s">Architecture from the Gemma 3 Technical Report (Gemma Team, Google DeepMind, 2025, arXiv:2503.19786). Parameter names match transformers Gemma3ForCausalLM.</text>
+
+  <!-- ================= Column 1: whole model ================= -->
+  <text x="40" y="110" class="hh">WHOLE MODEL</text>
+  <g>
+    <rect x="40" y="125" width="330" height="52" class="box" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="58" y="148" class="t">Token ids</text><text x="58" y="167" class="s">byte-level BPE, vocab 8,192 · context 512</text>
+    <path d="M205 177 V197" class="ln"/>
+    <rect x="40" y="199" width="330" height="52" class="box" fill="#e0f2fe" stroke="#38bdf8"/>
+    <text x="58" y="222" class="t">Embedding × √256 = ×16</text><text x="58" y="241" class="s">8,192 × 256 · 2.10M params (tied with output)</text>
+    <path d="M205 251 V271" class="ln"/>
+
+    <!-- layer stack -->
+    <rect x="40" y="273" width="330" height="300" class="box" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+    <text x="58" y="296" class="t">6 decoder layers: 5 local : 1 global</text>
+    <g font-size="13">
+      <rect x="62" y="312" width="286" height="34" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="78" y="334" class="t">Layer 0 · local · window 128 · θ 10k</text>
+      <rect x="62" y="352" width="286" height="34" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="78" y="374" class="t">Layer 1 · local · window 128 · θ 10k</text>
+      <rect x="62" y="392" width="286" height="34" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="78" y="414" class="t">Layer 2 · local · window 128 · θ 10k</text>
+      <rect x="62" y="432" width="286" height="34" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="78" y="454" class="t">Layer 3 · local · window 128 · θ 10k</text>
+      <rect x="62" y="472" width="286" height="34" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="78" y="494" class="t">Layer 4 · local · window 128 · θ 10k</text>
+      <rect x="62" y="512" width="286" height="34" rx="7" fill="#fef3c7" stroke="#f59e0b"/><text x="78" y="534" class="t">Layer 5 · GLOBAL · full context · θ 1M</text>
+    </g>
+    <text x="58" y="565" class="s">KV cache: local layers keep 128 keys, global keeps all</text>
+    <path d="M205 573 V593" class="ln"/>
+    <rect x="40" y="595" width="330" height="44" class="box" fill="#ede9fe" stroke="#8b5cf6"/>
+    <text x="58" y="623" class="t">Final RMSNorm  (x̂ · (1 + w))</text>
+    <path d="M205 639 V659" class="ln"/>
+    <rect x="40" y="661" width="330" height="52" class="box" fill="#e0f2fe" stroke="#38bdf8"/>
+    <text x="58" y="684" class="t">Output head = transposed embedding</text><text x="58" y="703" class="s">logits over 8,192 tokens · 0 extra params</text>
+    <path d="M205 713 V733" class="ln"/>
+    <rect x="40" y="735" width="330" height="44" class="box" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="58" y="763" class="t">Sampling: temperature · top-k · top-p</text>
+  </g>
+
+  <!-- connector to block detail -->
+  <path d="M348 494 C 400 494, 400 300, 440 300" class="ln" stroke-dasharray="4 4"/>
+
+  <!-- ================= Column 2: one decoder block ================= -->
+  <text x="440" y="110" class="hh">ONE DECODER LAYER ("SANDWICH" NORMS)</text>
+  <rect x="440" y="125" width="420" height="654" class="box" fill="#f8fafc" stroke="#94a3b8"/>
+  <g>
+    <text x="462" y="155" class="t">x  (batch, seq, 256)</text>
+    <path d="M650 165 V185" class="ln"/>
+    <rect x="530" y="187" width="240" height="40" class="box" fill="#ede9fe" stroke="#8b5cf6"/><text x="550" y="212" class="t">input_layernorm (pre)</text>
+    <path d="M650 227 V245" class="ln"/>
+    <rect x="530" y="247" width="240" height="52" class="box" fill="#dcfce7" stroke="#22c55e"/><text x="550" y="270" class="t">Attention (detail →)</text><text x="550" y="288" class="s">163,968 params</text>
+    <path d="M650 299 V317" class="ln"/>
+    <rect x="530" y="319" width="240" height="40" class="box" fill="#ede9fe" stroke="#8b5cf6"/><text x="550" y="344" class="t">post_attention_layernorm</text>
+    <path d="M650 359 V379" class="ln"/>
+    <circle cx="650" cy="393" r="13" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="644" y="399" class="t">+</text>
+    <path d="M470 165 V393 H636" class="ln"/><text x="476" y="290" class="s">residual</text>
+    <path d="M650 406 V426" class="ln"/>
+    <rect x="530" y="428" width="240" height="40" class="box" fill="#ede9fe" stroke="#8b5cf6"/><text x="550" y="453" class="t">pre_feedforward_layernorm</text>
+    <path d="M650 468 V486" class="ln"/>
+    <rect x="530" y="488" width="240" height="68" class="box" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="550" y="511" class="t">GeGLU feed-forward</text><text x="550" y="530" class="s">down( gelu_tanh(gate x) · up x )</text><text x="550" y="547" class="s">256 → 1024 → 256 · 786,432 params</text>
+    <path d="M650 556 V574" class="ln"/>
+    <rect x="530" y="576" width="240" height="40" class="box" fill="#ede9fe" stroke="#8b5cf6"/><text x="550" y="601" class="t">post_feedforward_layernorm</text>
+    <path d="M650 616 V636" class="ln"/>
+    <circle cx="650" cy="650" r="13" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="644" y="656" class="t">+</text>
+    <path d="M650 406 V416 H480 V650 H636" class="ln" stroke-dasharray="0"/>
+    <path d="M650 663 V690" class="ln"/>
+    <text x="620" y="710" class="t">x′  (to next layer)</text>
+    <text x="462" y="750" class="s">RMSNorm: weight starts at 0, scales by (1 + w), float32 math.</text>
+    <text x="462" y="768" class="s">4 norms × 256 = 1,024 params per layer.</text>
+  </g>
+
+  <!-- connector -->
+  <path d="M770 273 C 820 273, 860 190, 900 190" class="ln" stroke-dasharray="4 4"/>
+
+  <!-- ================= Column 3: attention detail ================= -->
+  <text x="900" y="110" class="hh">ATTENTION (GQA · QK-NORM · DUAL ROPE)</text>
+  <rect x="900" y="125" width="460" height="654" class="box" fill="#f8fafc" stroke="#94a3b8"/>
+  <g>
+    <rect x="920" y="145" width="130" height="58" class="box" fill="#e0f2fe" stroke="#38bdf8"/><text x="935" y="168" class="t">q_proj</text><text x="935" y="188" class="s">4 heads × 64</text>
+    <rect x="1065" y="145" width="130" height="58" class="box" fill="#e0f2fe" stroke="#38bdf8"/><text x="1080" y="168" class="t">k_proj</text><text x="1080" y="188" class="s">1 KV head × 64</text>
+    <rect x="1210" y="145" width="130" height="58" class="box" fill="#e0f2fe" stroke="#38bdf8"/><text x="1225" y="168" class="t">v_proj</text><text x="1225" y="188" class="s">1 KV head × 64</text>
+    <path d="M985 203 V225" class="ln"/><path d="M1130 203 V225" class="ln"/><path d="M1275 203 V420" class="ln"/>
+    <rect x="920" y="227" width="275" height="44" class="box" fill="#ede9fe" stroke="#8b5cf6"/><text x="935" y="254" class="t">QK-norm: RMSNorm over head_dim</text>
+    <path d="M1057 271 V291" class="ln"/>
+    <rect x="920" y="293" width="275" height="62" class="box" fill="#fef9c3" stroke="#eab308"/>
+    <text x="935" y="316" class="t">RoPE (rotate q and k)</text><text x="935" y="335" class="s">local layers: base 10,000</text><text x="935" y="350" class="s">global layer: base 1,000,000</text>
+    <path d="M1057 355 V375" class="ln"/>
+    <rect x="920" y="377" width="275" height="44" class="box" fill="#f1f5f9" stroke="#94a3b8"/><text x="935" y="404" class="t">KV cache (window-trimmed)</text>
+    <path d="M1057 421 V441" class="ln"/>
+    <rect x="920" y="443" width="420" height="80" class="box" fill="#dcfce7" stroke="#22c55e"/>
+    <text x="935" y="466" class="t">Mask from absolute positions  d = q_pos − k_pos</text>
+    <text x="935" y="487" class="s">causal: d ≥ 0          local layers also: d &lt; 128</text>
+    <text x="935" y="507" class="s">built after cache trimming, so it stays exact</text>
+    <path d="M1130 523 V543" class="ln"/>
+    <rect x="920" y="545" width="420" height="80" class="box" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="935" y="568" class="t">scaled_dot_product_attention</text>
+    <text x="935" y="589" class="s">scale = query_pre_attn_scalar^−0.5 = 64^−0.5</text>
+    <text x="935" y="609" class="s">GQA: 1 KV head shared by 4 query heads (enable_gqa, no copies)</text>
+    <path d="M1130 625 V645" class="ln"/>
+    <rect x="920" y="647" width="420" height="44" class="box" fill="#e0f2fe" stroke="#38bdf8"/><text x="935" y="674" class="t">o_proj  (4 × 64 → 256)</text>
+    <text x="920" y="725" class="s">Per layer: q 65,536 · k 16,384 · v 16,384 · o 65,536 · QK-norms 128</text>
+    <text x="920" y="745" class="s">Total model: 7,805,952 parameters · 60% feed-forward · 27% embedding</text>
+    <text x="920" y="765" class="s">12.6% attention · under 0.1% norms · θ = RoPE base</text>
+  </g>
+
+  <text x="40" y="830" class="s">Legend:  green = local / attention  ·  amber = global layer  ·  purple = RMSNorm  ·  blue = projections and embeddings  ·  red = compute-heavy blocks</text>
+  <text x="40" y="852" class="s">Independent educational reimplementation; not affiliated with Google and uses no Google weights.</text>
+</svg>
