@@ -147,7 +147,7 @@ def export(
     out.mkdir(parents=True, exist_ok=True)
     model = load_model(ckpt)
     hf = to_hf(model)
-    hf.config.torch_dtype = torch.float32
+    hf.config.dtype = torch.float32
     hf.save_pretrained(out, safe_serialization=True)
 
     tok = _hf_tokenizer(ckpt / "tokenizer.json")

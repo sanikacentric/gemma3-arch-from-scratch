@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/80 [00:00<?, ?it/s]Loading weights: 100%|██████████| 80/80 [00:00<00:00, 5272.54it/s]
+Gemma3ForCausalLM gemma3_text
+Once upon a time, there was an old man who decided to try something new. He went to the kitchen to get some ingredients. When he got home, he found an delicious looking-up, and asked the old man if he could do something new. The old man said that he could use the oven to bake a cake. He said that if the girl tried, the old man would be nice. The girl

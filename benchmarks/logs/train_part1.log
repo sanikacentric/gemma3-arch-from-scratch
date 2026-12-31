@@ -1,0 +1,68 @@
+2026-12-31 00:53:30,171 INFO g3scratch.train: device=cpu params=7.81M layers=['sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'full_attention']
+2026-12-31 00:55:09,215 INFO g3scratch.train: step 25 | loss 6.3787 | lr 7.50e-04 | gnorm 1.32 | 2067 tok/s
+2026-12-31 00:56:44,338 INFO g3scratch.train: step 50 | loss 4.8259 | lr 1.50e-03 | gnorm 0.99 | 2152 tok/s
+2026-12-31 00:58:17,811 INFO g3scratch.train: step 75 | loss 4.1973 | lr 2.25e-03 | gnorm 0.71 | 2191 tok/s
+2026-12-31 00:59:51,105 INFO g3scratch.train: step 100 | loss 3.6424 | lr 3.00e-03 | gnorm 0.58 | 2195 tok/s
+2026-12-31 01:01:24,177 INFO g3scratch.train: step 125 | loss 3.4246 | lr 3.00e-03 | gnorm 0.50 | 2200 tok/s
+2026-12-31 01:02:58,052 INFO g3scratch.train: step 150 | loss 3.2598 | lr 3.00e-03 | gnorm 0.55 | 2181 tok/s
+2026-12-31 01:04:29,653 INFO g3scratch.train: step 175 | loss 3.1644 | lr 3.00e-03 | gnorm 0.44 | 2235 tok/s
+2026-12-31 01:06:02,006 INFO g3scratch.train: step 200 | loss 3.0936 | lr 2.99e-03 | gnorm 0.41 | 2217 tok/s
+2026-12-31 01:07:33,640 INFO g3scratch.train: step 225 | loss 2.9752 | lr 2.99e-03 | gnorm 0.39 | 2234 tok/s
+2026-12-31 01:09:06,358 INFO g3scratch.train: step 250 | loss 2.8448 | lr 2.98e-03 | gnorm 0.40 | 2208 tok/s
+2026-12-31 01:09:30,214 INFO g3scratch.train: step 250 | val_loss 3.0372 | ppl 20.8
+2026-12-31 01:11:02,348 INFO g3scratch.train: step 275 | loss 2.8472 | lr 2.98e-03 | gnorm 0.42 | 1765 tok/s
+2026-12-31 01:12:33,632 INFO g3scratch.train: step 300 | loss 2.8402 | lr 2.97e-03 | gnorm 0.37 | 2243 tok/s
+2026-12-31 01:14:04,294 INFO g3scratch.train: step 325 | loss 2.8677 | lr 2.96e-03 | gnorm 0.41 | 2258 tok/s
+2026-12-31 01:15:35,111 INFO g3scratch.train: step 350 | loss 2.8098 | lr 2.95e-03 | gnorm 0.40 | 2255 tok/s
+2026-12-31 01:17:06,130 INFO g3scratch.train: step 375 | loss 2.7775 | lr 2.94e-03 | gnorm 0.38 | 2250 tok/s
+2026-12-31 01:18:36,961 INFO g3scratch.train: step 400 | loss 2.6720 | lr 2.93e-03 | gnorm 0.37 | 2254 tok/s
+2026-12-31 01:20:07,869 INFO g3scratch.train: step 425 | loss 2.6056 | lr 2.92e-03 | gnorm 0.35 | 2252 tok/s
+2026-12-31 01:21:37,347 INFO g3scratch.train: step 450 | loss 2.6544 | lr 2.90e-03 | gnorm 0.40 | 2288 tok/s
+2026-12-31 01:23:08,807 INFO g3scratch.train: step 475 | loss 2.6520 | lr 2.89e-03 | gnorm 0.36 | 2239 tok/s
+2026-12-31 01:24:41,364 INFO g3scratch.train: step 500 | loss 2.5247 | lr 2.88e-03 | gnorm 0.36 | 2212 tok/s
+2026-12-31 01:25:05,264 INFO g3scratch.train: step 500 | val_loss 2.6784 | ppl 14.6
+2026-12-31 01:26:37,024 INFO g3scratch.train: step 525 | loss 2.4290 | lr 2.86e-03 | gnorm 0.36 | 1770 tok/s
+2026-12-31 01:28:09,085 INFO g3scratch.train: step 550 | loss 2.5183 | lr 2.84e-03 | gnorm 0.34 | 2224 tok/s
+2026-12-31 01:29:38,786 INFO g3scratch.train: step 575 | loss 2.5683 | lr 2.83e-03 | gnorm 0.35 | 2283 tok/s
+2026-12-31 01:31:09,041 INFO g3scratch.train: step 600 | loss 2.5775 | lr 2.81e-03 | gnorm 0.38 | 2269 tok/s
+2026-12-31 01:32:38,725 INFO g3scratch.train: step 625 | loss 2.4211 | lr 2.79e-03 | gnorm 0.35 | 2283 tok/s
+2026-12-31 01:34:09,595 INFO g3scratch.train: step 650 | loss 2.4371 | lr 2.77e-03 | gnorm 0.34 | 2253 tok/s
+2026-12-31 01:35:39,026 INFO g3scratch.train: step 675 | loss 2.5061 | lr 2.75e-03 | gnorm 0.37 | 2290 tok/s
+2026-12-31 01:37:09,048 INFO g3scratch.train: step 700 | loss 2.5189 | lr 2.73e-03 | gnorm 0.35 | 2275 tok/s
+2026-12-31 01:38:38,442 INFO g3scratch.train: step 725 | loss 2.3173 | lr 2.70e-03 | gnorm 0.32 | 2290 tok/s
+2026-12-31 01:40:08,560 INFO g3scratch.train: step 750 | loss 2.3612 | lr 2.68e-03 | gnorm 0.36 | 2272 tok/s
+2026-12-31 01:40:32,194 INFO g3scratch.train: step 750 | val_loss 2.5163 | ppl 12.4
+2026-12-31 01:42:02,520 INFO g3scratch.train: step 775 | loss 2.4061 | lr 2.66e-03 | gnorm 0.33 | 1797 tok/s
+2026-12-31 01:43:30,727 INFO g3scratch.train: step 800 | loss 2.4925 | lr 2.63e-03 | gnorm 0.34 | 2321 tok/s
+2026-12-31 01:44:59,762 INFO g3scratch.train: step 825 | loss 2.4007 | lr 2.61e-03 | gnorm 0.34 | 2300 tok/s
+2026-12-31 01:46:29,080 INFO g3scratch.train: step 850 | loss 2.2513 | lr 2.58e-03 | gnorm 0.33 | 2292 tok/s
+2026-12-31 01:47:58,532 INFO g3scratch.train: step 875 | loss 2.3610 | lr 2.55e-03 | gnorm 0.35 | 2289 tok/s
+2026-12-31 01:49:28,251 INFO g3scratch.train: step 900 | loss 2.4322 | lr 2.53e-03 | gnorm 0.34 | 2282 tok/s
+2026-12-31 01:50:57,239 INFO g3scratch.train: step 925 | loss 2.3390 | lr 2.50e-03 | gnorm 0.35 | 2301 tok/s
+2026-12-31 01:52:26,250 INFO g3scratch.train: step 950 | loss 2.3027 | lr 2.47e-03 | gnorm 0.32 | 2300 tok/s
+2026-12-31 01:53:55,910 INFO g3scratch.train: step 975 | loss 2.2660 | lr 2.44e-03 | gnorm 0.31 | 2284 tok/s
+2026-12-31 01:55:24,319 INFO g3scratch.train: step 1000 | loss 2.3058 | lr 2.41e-03 | gnorm 0.33 | 2316 tok/s
+2026-12-31 01:55:48,445 INFO g3scratch.train: step 1000 | val_loss 2.3921 | ppl 10.9
+2026-12-31 01:57:18,643 INFO g3scratch.train: step 1025 | loss 2.2043 | lr 2.38e-03 | gnorm 0.33 | 1791 tok/s
+2026-12-31 01:58:47,834 INFO g3scratch.train: step 1050 | loss 2.2869 | lr 2.35e-03 | gnorm 0.33 | 2296 tok/s
+2026-12-31 02:00:16,861 INFO g3scratch.train: step 1075 | loss 2.2756 | lr 2.32e-03 | gnorm 0.34 | 2300 tok/s
+2026-12-31 02:01:45,585 INFO g3scratch.train: step 1100 | loss 2.1750 | lr 2.28e-03 | gnorm 0.32 | 2308 tok/s
+2026-12-31 02:03:13,880 INFO g3scratch.train: step 1125 | loss 2.2604 | lr 2.25e-03 | gnorm 0.33 | 2319 tok/s
+2026-12-31 02:04:42,570 INFO g3scratch.train: step 1150 | loss 2.1544 | lr 2.22e-03 | gnorm 0.31 | 2309 tok/s
+2026-12-31 02:06:12,122 INFO g3scratch.train: step 1175 | loss 2.2801 | lr 2.18e-03 | gnorm 0.31 | 2286 tok/s
+2026-12-31 02:07:40,797 INFO g3scratch.train: step 1200 | loss 2.0841 | lr 2.15e-03 | gnorm 0.33 | 2309 tok/s
+2026-12-31 02:09:09,436 INFO g3scratch.train: step 1225 | loss 2.1717 | lr 2.12e-03 | gnorm 0.31 | 2310 tok/s
+2026-12-31 02:10:37,568 INFO g3scratch.train: step 1250 | loss 2.1717 | lr 2.08e-03 | gnorm 0.32 | 2323 tok/s
+2026-12-31 02:11:01,718 INFO g3scratch.train: step 1250 | val_loss 2.3176 | ppl 10.2
+2026-12-31 02:12:30,404 INFO g3scratch.train: step 1275 | loss 2.1476 | lr 2.05e-03 | gnorm 0.33 | 1815 tok/s
+2026-12-31 02:13:58,815 INFO g3scratch.train: step 1300 | loss 2.2628 | lr 2.01e-03 | gnorm 0.33 | 2316 tok/s
+2026-12-31 02:15:26,687 INFO g3scratch.train: step 1325 | loss 2.0749 | lr 1.98e-03 | gnorm 0.33 | 2330 tok/s
+2026-12-31 02:16:55,761 INFO g3scratch.train: step 1350 | loss 2.1175 | lr 1.94e-03 | gnorm 0.31 | 2299 tok/s
+2026-12-31 02:18:24,254 INFO g3scratch.train: step 1375 | loss 2.1749 | lr 1.91e-03 | gnorm 0.35 | 2314 tok/s
+2026-12-31 02:19:54,629 INFO g3scratch.train: step 1400 | loss 2.1172 | lr 1.87e-03 | gnorm 0.31 | 2266 tok/s
+2026-12-31 02:21:24,687 INFO g3scratch.train: step 1425 | loss 2.1336 | lr 1.83e-03 | gnorm 0.33 | 2274 tok/s
+2026-12-31 02:22:54,901 INFO g3scratch.train: step 1450 | loss 2.1294 | lr 1.80e-03 | gnorm 0.33 | 2270 tok/s
+2026-12-31 02:24:23,878 INFO g3scratch.train: step 1475 | loss 2.1576 | lr 1.76e-03 | gnorm 0.33 | 2301 tok/s
+2026-12-31 02:25:53,742 INFO g3scratch.train: step 1500 | loss 2.1032 | lr 1.72e-03 | gnorm 0.31 | 2279 tok/s
+2026-12-31 02:26:17,683 INFO g3scratch.train: step 1500 | val_loss 2.2471 | ppl 9.5
+2026-12-31 02:26:17,783 INFO g3scratch.train: done. best val_loss=2.2471 -> runs/tiny/best

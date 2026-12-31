@@ -1,7 +1,11 @@
-# Gemma 3 from scratch: an architecture walkthrough
+# G3Scratch: the Gemma 3 architecture, walked through
 
 Source paper: *Gemma 3 Technical Report*, Gemma Team, Google DeepMind (2025), arXiv:2503.19786.
-Every section points to the code in `src/g3scratch/model.py`.
+Every section points to the code in `src/g3scratch/model.py`. The trained 7.8M model is at
+https://huggingface.co/saisanirose/g3scratch-7m and runs in the demo at
+https://huggingface.co/spaces/saisanirose/g3scratch-demo.
+
+![Architecture diagram](architecture.png)
 
 ## The big picture
 
@@ -13,6 +17,22 @@ tokens ─► Embedding × √d ─► [ L L L L L G ] × N ─► RMSNorm ─�
 ```
 
 `L` = local layer (sliding-window attention, RoPE base 10k). `G` = global layer (full attention, RoPE base 1M).
+
+## The published model in numbers
+
+| Component | Parameters | Share |
+|---|---:|---:|
+| Embedding (shared with the output head) | 2,097,152 | 26.9% |
+| Attention, 6 layers (q 65,536 · k 16,384 · v 16,384 · o 65,536 · QK-norms 128 per layer) | 983,808 | 12.6% |
+| GeGLU feed-forward, 6 layers (3 × 256 × 1,024 per layer) | 4,718,592 | 60.4% |
+| RMSNorms (4 per layer + final) | 6,400 | 0.1% |
+| **Total** | **7,805,952** | |
+
+![Parameter distribution](img/parameters.png)
+
+Measured on a free GitHub Actions CPU runner (full tables in [BENCHMARKS.md](BENCHMARKS.md)):
+validation perplexity 7.64 after 24.6M training tokens; 194 tokens/s decoding with the KV cache vs
+50 tokens/s without it (3.87×); native GQA 1.08× faster than copying K/V with the cache on.
 
 ## Gemma 3 vs Mistral 7B (what's new compared to the last build)
 
@@ -43,6 +63,10 @@ paper reports a large drop in KV-cache memory with little change in perplexity. 
 information still flows through the global layers.
 
 *Tested by* `test_sliding_window_limits_receptive_field` and `test_global_layer_sees_everything`.
+
+In the published model (window 128, 5 local + 1 global layers) the KV cache after a 205-token
+generation holds about 422 KB instead of 615 KB, computed from the config at 512 bytes per token per
+layer. The saving grows with context length: local layers stop growing at 128 tokens.
 
 ## 2. Two RoPE frequencies
 
@@ -97,6 +121,9 @@ time gives the same logits as one full forward pass.
 1. the logits match to within 1e-4 on a sequence longer than the window,
 2. greedy `generate()` from Transformers and our KV-cache decoder produce identical tokens,
 3. converting to HF and back is lossless.
+
+On the trained checkpoint the logits differ from `transformers` 5.27.1 by at most 1.05e-5, and 110
+greedy tokens are identical ([VALIDATION_REPORT.md](VALIDATION_REPORT.md)).
 
 So the published checkpoint runs on stock `transformers`, and you can also import Google's
 `gemma-3-270m` weights into this code with `g3scratch.hf_export.from_hf`.

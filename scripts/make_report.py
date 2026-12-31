@@ -47,6 +47,51 @@ def speedups(r: dict) -> dict:
     }
 
 
+def interpretation(r: dict) -> list[str]:
+    hw, c = r["hardware"], r["config"]
+    rows = r["inference"]
+    rng = {
+        (x["kv_cache"], x["gqa_impl"]): (
+            min(x["decode_tok_per_s_all"]),
+            max(x["decode_tok_per_s_all"]),
+        )
+        for x in rows
+    }
+    peaks = {x["peak_rss_mb"] for x in rows}
+    loads = {x.get("rss_after_model_load_mb") for x in rows}
+    n = rows[0]["prompt_tokens"] + rows[0]["new_tokens"]
+    per_tok_layer = 2 * c["n_kv_heads"] * c["head_dim"] * 4  # K and V, float32
+    n_global = sum(1 for i in range(c["n_layers"]) if (i + 1) % c["global_every"] == 0)
+    n_local = c["n_layers"] - n_global
+    kv_bytes = per_tok_layer * (n_local * min(n, c["sliding_window"]) + n_global * n)
+    full_bytes = per_tok_layer * c["n_layers"] * n
+    L = [
+        "## How to read these numbers",
+        "",
+        "- **Run-to-run spread (decode tokens/s, min–max of the timed runs):** "
+        + "; ".join(
+            f"cache {'on' if k[0] else 'off'} + {k[1]}: {lo:,.1f}–{hi:,.1f}"
+            for k, (lo, hi) in rng.items()
+        )
+        + ". With the cache on, native GQA's range sits almost entirely above the explicit-copy range; "
+        "without the cache the two are indistinguishable.",
+        f"- **Threads:** PyTorch used {hw.get('torch_threads')} threads on this {hw.get('logical_cpus')}-vCPU runner "
+        "(it defaults to one thread per physical core; the runner has 2 cores × 2 hyper-threads). Training and inference "
+        "both ran this way, so every comparison shares the same setting.",
+        f"- **Memory:** peak RSS was {', '.join(f'{p:,.0f}' for p in sorted(peaks))} MB in every setting, equal to the RSS right "
+        f"after loading the model ({', '.join(f'{p:,.0f}' for p in sorted(x for x in loads if x))} MB). For a 7.8M-parameter model, "
+        "Python + PyTorch dominate process memory, so this measurement cannot separate the settings. It is reported, not used "
+        "to rank them.",
+        f"- **KV cache size (computed from the config, not measured):** {per_tok_layer} bytes per token per layer "
+        f"(K and V, {c['n_kv_heads']} KV head × {c['head_dim']} dims, float32). After the {n}-token benchmark generation the "
+        f"window-trimmed cache holds {kv_bytes / 1024:,.0f} KB ({n_local} local layers keep {c['sliding_window']} tokens, "
+        f"{n_global} global layer keeps all {n}); without trimming it would be {full_bytes / 1024:,.0f} KB. Grouped-query "
+        f"attention already makes it {c['n_heads'] // c['n_kv_heads']}× smaller than one KV head per query head.",
+        "",
+    ]
+    return L
+
+
 def benchmarks_md(r: dict, logs: Path | None) -> str:
     hw, m, tc = r["hardware"], r["model"], r.get("train_config", {})
     ev, sp = r["eval"], speedups(r)
@@ -145,6 +190,7 @@ def benchmarks_md(r: dict, logs: Path | None) -> str:
         f"(identical token hash), and every run repeated exactly: {tick(all(x['identical_across_runs'] for x in r['inference']))}.",
         "",
     ]
+    L += interpretation(r)
     return "\n".join(L)
 
 
@@ -205,7 +251,7 @@ def validation_md(r: dict, logs: Path | None) -> str:
         "steps stopped without saving, so `--resume` restarted at step 10. Fix: always save `last/` at the stop step. "
         "Regression test: `tests/test_resume.py::test_resume_from_stop_point_not_on_a_save_step` (fails before the fix, passes after).",
         "2. **Greedy parity check compared different stopping rules.** Forcing `min_new_tokens` makes transformers suppress "
-        "end-of-story while our decoder emits it, so outputs diverged although logits matched to 1e-6. Fix: both decoders stop "
+        "end-of-story while our decoder emits it, so on a smoke-test model the outputs diverged although logits matched to about 1e-6. Fix: both decoders stop "
         "at end-of-story; applied in the benchmark and in `tests/test_hf_parity.py`.",
         "",
         "## How to reproduce",

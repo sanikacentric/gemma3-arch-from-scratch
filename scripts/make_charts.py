@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -142,6 +143,7 @@ def params(r, out):
         ax.text(v, i, f"  {v:,}  ({v / total:.1%})", va="center", fontsize=10, color=INK)
     ax.set_xlim(0, max(b.values()) * 1.45)
     ax.grid(axis="y", visible=False)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1e6:g}M"))
     ax.set_xlabel("parameters")
     title(ax, "Where the parameters are", f"total {total:,}")
     fig.savefig(out / "parameters.png")

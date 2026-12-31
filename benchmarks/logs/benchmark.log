@@ -1,0 +1,29 @@
+[bench] evaluating loss/perplexity
+[bench] validation checks
+[bench] inference timings
+[bench] resume determinism on real data
+2026-12-31 04:02:30,094 INFO g3scratch.train: device=cpu params=7.81M layers=['sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'full_attention']
+2026-12-31 04:02:34,448 INFO g3scratch.train: step 10 | loss 6.2830 | lr 2.91e-03 | gnorm 0.70 | 2352 tok/s
+2026-12-31 04:02:34,745 INFO g3scratch.train: step 10 | val_loss 6.1664 | ppl 476.5
+2026-12-31 04:02:39,102 INFO g3scratch.train: step 20 | loss 5.9559 | lr 2.07e-03 | gnorm 1.15 | 2199 tok/s
+2026-12-31 04:02:39,390 INFO g3scratch.train: step 20 | val_loss 6.0016 | ppl 404.1
+2026-12-31 04:02:44,144 INFO g3scratch.train: step 30 | loss 5.7263 | lr 9.06e-04 | gnorm 0.91 | 2031 tok/s
+2026-12-31 04:02:44,489 INFO g3scratch.train: step 30 | val_loss 5.8026 | ppl 331.2
+2026-12-31 04:02:48,953 INFO g3scratch.train: step 40 | loss 5.6189 | lr 3.05e-04 | gnorm 0.85 | 2129 tok/s
+2026-12-31 04:02:49,241 INFO g3scratch.train: step 40 | val_loss 5.7448 | ppl 312.6
+2026-12-31 04:02:49,336 INFO g3scratch.train: done. best val_loss=5.7448 -> /tmp/tmpktu4r68s/straight/best
+2026-12-31 04:02:49,415 INFO g3scratch.train: device=cpu params=7.81M layers=['sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'full_attention']
+2026-12-31 04:02:53,736 INFO g3scratch.train: step 10 | loss 6.2830 | lr 2.91e-03 | gnorm 0.70 | 2369 tok/s
+2026-12-31 04:02:54,029 INFO g3scratch.train: step 10 | val_loss 6.1664 | ppl 476.5
+2026-12-31 04:02:58,407 INFO g3scratch.train: step 20 | loss 5.9559 | lr 2.07e-03 | gnorm 1.15 | 2192 tok/s
+2026-12-31 04:02:58,696 INFO g3scratch.train: step 20 | val_loss 6.0016 | ppl 404.1
+2026-12-31 04:02:58,800 INFO g3scratch.train: done. best val_loss=6.0016 -> /tmp/tmpktu4r68s/split/best
+2026-12-31 04:02:58,895 INFO g3scratch.train: resumed from step 20 (best val_loss 6.0016)
+2026-12-31 04:02:58,895 INFO g3scratch.train: device=cpu params=7.81M layers=['sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'sliding_attention', 'full_attention']
+2026-12-31 04:03:03,251 INFO g3scratch.train: step 30 | loss 5.7263 | lr 9.06e-04 | gnorm 0.91 | 2351 tok/s
+2026-12-31 04:03:03,541 INFO g3scratch.train: step 30 | val_loss 5.8026 | ppl 331.2
+2026-12-31 04:03:07,959 INFO g3scratch.train: step 40 | loss 5.6189 | lr 3.05e-04 | gnorm 0.85 | 2174 tok/s
+2026-12-31 04:03:08,254 INFO g3scratch.train: step 40 | val_loss 5.7448 | ppl 312.6
+2026-12-31 04:03:08,355 INFO g3scratch.train: done. best val_loss=5.7448 -> /tmp/tmpktu4r68s/split/best
+[bench] samples
+wrote benchmarks/results.json (val ppl 7.639)

@@ -23,7 +23,7 @@ ON_ZERO_GPU = os.getenv("SPACES_ZERO_GPU", "").lower() in ("1", "true")
 DEVICE = "cuda" if (ON_ZERO_GPU or torch.cuda.is_available()) else "cpu"
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.float32).eval()
+model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.float32).eval()
 model.to(DEVICE)  # module level, as ZeroGPU requires
 
 N_PARAMS = sum(p.numel() for p in model.parameters())

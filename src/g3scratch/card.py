@@ -24,7 +24,7 @@ def _results_section(res: dict | None) -> str:
         "## Measured results",
         "",
         f"Measured on a GitHub Actions `ubuntu-latest` runner ({hw.get('cpu', 'CPU')}, "
-        f"{hw.get('logical_cpus')} vCPUs, CPU only). Raw data and method: "
+        f"{hw.get('logical_cpus')} vCPUs, PyTorch using {hw.get('torch_threads')} threads, no GPU). Raw data and method: "
         f"[BENCHMARKS.md]({GITHUB}/blob/main/docs/BENCHMARKS.md).",
         "",
         "| Metric | Value |",

@@ -1,0 +1,781 @@
+{
+  "hardware": {
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "python": "3.12.16",
+    "torch": "2.16.0+cpu",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpus": 4,
+    "torch_threads": 2,
+    "cuda": null,
+    "ram_gb": 15.6
+  },
+  "checkpoint": "runs/tiny/best",
+  "model": {
+    "parameters": 7805952,
+    "breakdown": {
+      "embedding (tied)": 2097152,
+      "attention": 983808,
+      "feed_forward": 4718592,
+      "norms": 6400
+    },
+    "safetensors_mb": 31.23,
+    "dtype": "torch.float32"
+  },
+  "config": {
+    "vocab_size": 8192,
+    "d_model": 256,
+    "n_layers": 6,
+    "n_heads": 4,
+    "n_kv_heads": 1,
+    "head_dim": 64,
+    "ffn_dim": 1024,
+    "sliding_window": 128,
+    "global_every": 6,
+    "rope_local_base": 10000.0,
+    "rope_global_base": 1000000.0,
+    "max_seq_len": 512,
+    "rms_eps": 1e-06,
+    "query_pre_attn_scalar": 64,
+    "init_std": 0.02,
+    "dropout": 0.0,
+    "gqa_impl": "native",
+    "pad_token_id": 0,
+    "eos_token_id": 1,
+    "bos_token_id": 2,
+    "extra": {}
+  },
+  "dataset": {
+    "source": "roneneldan/TinyStories",
+    "documents": 199955,
+    "vocab_size": 8192,
+    "train_tokens": 44075443,
+    "val_tokens": 415249
+  },
+  "train_config": {
+    "data_dir": "data",
+    "out_dir": "runs/tiny",
+    "preset": "tiny",
+    "model_overrides": {},
+    "seq_len": 256,
+    "batch_size": 32,
+    "grad_accum": 1,
+    "max_steps": 3000,
+    "lr": 0.003,
+    "min_lr": 0.0003,
+    "warmup_steps": 100,
+    "weight_decay": 0.1,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "grad_clip": 1.0,
+    "eval_every": 250,
+    "eval_batches": 20,
+    "log_every": 25,
+    "save_every": 500,
+    "seed": 1337,
+    "device": "auto",
+    "compile": false
+  },
+  "training_curve": [
+    {
+      "step": 25,
+      "loss": 6.3787
+    },
+    {
+      "step": 50,
+      "loss": 4.8259
+    },
+    {
+      "step": 75,
+      "loss": 4.1973
+    },
+    {
+      "step": 100,
+      "loss": 3.6424
+    },
+    {
+      "step": 125,
+      "loss": 3.4246
+    },
+    {
+      "step": 150,
+      "loss": 3.2598
+    },
+    {
+      "step": 175,
+      "loss": 3.1644
+    },
+    {
+      "step": 200,
+      "loss": 3.0936
+    },
+    {
+      "step": 225,
+      "loss": 2.9752
+    },
+    {
+      "step": 250,
+      "loss": 2.8448,
+      "val_loss": 3.0372
+    },
+    {
+      "step": 275,
+      "loss": 2.8472
+    },
+    {
+      "step": 300,
+      "loss": 2.8402
+    },
+    {
+      "step": 325,
+      "loss": 2.8677
+    },
+    {
+      "step": 350,
+      "loss": 2.8098
+    },
+    {
+      "step": 375,
+      "loss": 2.7775
+    },
+    {
+      "step": 400,
+      "loss": 2.672
+    },
+    {
+      "step": 425,
+      "loss": 2.6056
+    },
+    {
+      "step": 450,
+      "loss": 2.6544
+    },
+    {
+      "step": 475,
+      "loss": 2.652
+    },
+    {
+      "step": 500,
+      "loss": 2.5247,
+      "val_loss": 2.6784
+    },
+    {
+      "step": 525,
+      "loss": 2.429
+    },
+    {
+      "step": 550,
+      "loss": 2.5183
+    },
+    {
+      "step": 575,
+      "loss": 2.5683
+    },
+    {
+      "step": 600,
+      "loss": 2.5775
+    },
+    {
+      "step": 625,
+      "loss": 2.4211
+    },
+    {
+      "step": 650,
+      "loss": 2.4371
+    },
+    {
+      "step": 675,
+      "loss": 2.5061
+    },
+    {
+      "step": 700,
+      "loss": 2.5189
+    },
+    {
+      "step": 725,
+      "loss": 2.3173
+    },
+    {
+      "step": 750,
+      "loss": 2.3612,
+      "val_loss": 2.5163
+    },
+    {
+      "step": 775,
+      "loss": 2.4061
+    },
+    {
+      "step": 800,
+      "loss": 2.4925
+    },
+    {
+      "step": 825,
+      "loss": 2.4007
+    },
+    {
+      "step": 850,
+      "loss": 2.2513
+    },
+    {
+      "step": 875,
+      "loss": 2.361
+    },
+    {
+      "step": 900,
+      "loss": 2.4322
+    },
+    {
+      "step": 925,
+      "loss": 2.339
+    },
+    {
+      "step": 950,
+      "loss": 2.3027
+    },
+    {
+      "step": 975,
+      "loss": 2.266
+    },
+    {
+      "step": 1000,
+      "loss": 2.3058,
+      "val_loss": 2.3921
+    },
+    {
+      "step": 1025,
+      "loss": 2.2043
+    },
+    {
+      "step": 1050,
+      "loss": 2.2869
+    },
+    {
+      "step": 1075,
+      "loss": 2.2756
+    },
+    {
+      "step": 1100,
+      "loss": 2.175
+    },
+    {
+      "step": 1125,
+      "loss": 2.2604
+    },
+    {
+      "step": 1150,
+      "loss": 2.1544
+    },
+    {
+      "step": 1175,
+      "loss": 2.2801
+    },
+    {
+      "step": 1200,
+      "loss": 2.0841
+    },
+    {
+      "step": 1225,
+      "loss": 2.1717
+    },
+    {
+      "step": 1250,
+      "loss": 2.1717,
+      "val_loss": 2.3176
+    },
+    {
+      "step": 1275,
+      "loss": 2.1476
+    },
+    {
+      "step": 1300,
+      "loss": 2.2628
+    },
+    {
+      "step": 1325,
+      "loss": 2.0749
+    },
+    {
+      "step": 1350,
+      "loss": 2.1175
+    },
+    {
+      "step": 1375,
+      "loss": 2.1749
+    },
+    {
+      "step": 1400,
+      "loss": 2.1172
+    },
+    {
+      "step": 1425,
+      "loss": 2.1336
+    },
+    {
+      "step": 1450,
+      "loss": 2.1294
+    },
+    {
+      "step": 1475,
+      "loss": 2.1576
+    },
+    {
+      "step": 1500,
+      "loss": 2.1032,
+      "val_loss": 2.2471
+    },
+    {
+      "step": 1525,
+      "loss": 2.1947
+    },
+    {
+      "step": 1550,
+      "loss": 2.0879
+    },
+    {
+      "step": 1575,
+      "loss": 2.2071
+    },
+    {
+      "step": 1600,
+      "loss": 2.0163
+    },
+    {
+      "step": 1625,
+      "loss": 2.0766
+    },
+    {
+      "step": 1650,
+      "loss": 1.9845
+    },
+    {
+      "step": 1675,
+      "loss": 2.0697
+    },
+    {
+      "step": 1700,
+      "loss": 2.1237
+    },
+    {
+      "step": 1725,
+      "loss": 1.9837
+    },
+    {
+      "step": 1750,
+      "loss": 2.0515,
+      "val_loss": 2.2074
+    },
+    {
+      "step": 1775,
+      "loss": 2.027
+    },
+    {
+      "step": 1800,
+      "loss": 1.9416
+    },
+    {
+      "step": 1825,
+      "loss": 1.8915
+    },
+    {
+      "step": 1850,
+      "loss": 2.0138
+    },
+    {
+      "step": 1875,
+      "loss": 2.017
+    },
+    {
+      "step": 1900,
+      "loss": 2.0441
+    },
+    {
+      "step": 1925,
+      "loss": 2.0567
+    },
+    {
+      "step": 1950,
+      "loss": 2.0005
+    },
+    {
+      "step": 1975,
+      "loss": 2.0318
+    },
+    {
+      "step": 2000,
+      "loss": 2.021,
+      "val_loss": 2.138
+    },
+    {
+      "step": 2025,
+      "loss": 1.95
+    },
+    {
+      "step": 2050,
+      "loss": 2.0322
+    },
+    {
+      "step": 2075,
+      "loss": 1.976
+    },
+    {
+      "step": 2100,
+      "loss": 2.1143
+    },
+    {
+      "step": 2125,
+      "loss": 1.9844
+    },
+    {
+      "step": 2150,
+      "loss": 1.9916
+    },
+    {
+      "step": 2175,
+      "loss": 1.9191
+    },
+    {
+      "step": 2200,
+      "loss": 1.9056
+    },
+    {
+      "step": 2225,
+      "loss": 2.0353
+    },
+    {
+      "step": 2250,
+      "loss": 1.8964,
+      "val_loss": 2.1383
+    },
+    {
+      "step": 2275,
+      "loss": 1.9869
+    },
+    {
+      "step": 2300,
+      "loss": 1.97
+    },
+    {
+      "step": 2325,
+      "loss": 2.0752
+    },
+    {
+      "step": 2350,
+      "loss": 1.8937
+    },
+    {
+      "step": 2375,
+      "loss": 1.866
+    },
+    {
+      "step": 2400,
+      "loss": 2.0106
+    },
+    {
+      "step": 2425,
+      "loss": 2.0164
+    },
+    {
+      "step": 2450,
+      "loss": 1.868
+    },
+    {
+      "step": 2475,
+      "loss": 1.9171
+    },
+    {
+      "step": 2500,
+      "loss": 1.9391,
+      "val_loss": 2.0863
+    },
+    {
+      "step": 2525,
+      "loss": 1.9561
+    },
+    {
+      "step": 2550,
+      "loss": 1.8682
+    },
+    {
+      "step": 2575,
+      "loss": 1.8823
+    },
+    {
+      "step": 2600,
+      "loss": 1.9693
+    },
+    {
+      "step": 2625,
+      "loss": 1.8738
+    },
+    {
+      "step": 2650,
+      "loss": 1.986
+    },
+    {
+      "step": 2675,
+      "loss": 1.9012
+    },
+    {
+      "step": 2700,
+      "loss": 2.0315
+    },
+    {
+      "step": 2725,
+      "loss": 1.9537
+    },
+    {
+      "step": 2750,
+      "loss": 1.7161,
+      "val_loss": 2.0522
+    },
+    {
+      "step": 2775,
+      "loss": 1.9573
+    },
+    {
+      "step": 2800,
+      "loss": 1.8987
+    },
+    {
+      "step": 2825,
+      "loss": 1.8606
+    },
+    {
+      "step": 2850,
+      "loss": 1.9164
+    },
+    {
+      "step": 2875,
+      "loss": 1.7926
+    },
+    {
+      "step": 2900,
+      "loss": 2.0049
+    },
+    {
+      "step": 2925,
+      "loss": 1.8518
+    },
+    {
+      "step": 2950,
+      "loss": 1.9096
+    },
+    {
+      "step": 2975,
+      "loss": 1.8999
+    },
+    {
+      "step": 3000,
+      "loss": 1.8544,
+      "val_loss": 2.0262
+    }
+  ],
+  "training_throughput_tok_per_s_median": 2258,
+  "training_sessions": [
+    {
+      "start_step": 0,
+      "end_step": 1500,
+      "duration_s": 5567.61,
+      "tokens": 12288000,
+      "tokens_per_s": 2207.1,
+      "peak_rss_mb": 3928.9,
+      "device": "cpu",
+      "torch_threads": 2,
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+      "resumed": false
+    },
+    {
+      "start_step": 1500,
+      "end_step": 3000,
+      "duration_s": 5621.52,
+      "tokens": 12288000,
+      "tokens_per_s": 2185.9,
+      "peak_rss_mb": 3929.8,
+      "device": "cpu",
+      "torch_threads": 2,
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+      "resumed": true
+    }
+  ],
+  "training_duration_s": 11189.1,
+  "training_tokens": 24576000,
+  "training_peak_rss_mb": 3929.8,
+  "eval": {
+    "val": {
+      "loss": 2.0333,
+      "perplexity": 7.639,
+      "tokens_evaluated": 204800
+    },
+    "train": {
+      "loss": 1.8878,
+      "perplexity": 6.605,
+      "tokens_evaluated": 204800
+    }
+  },
+  "validation": {
+    "gqa_native_vs_repeat": {
+      "n_heads": 4,
+      "n_kv_heads": 1,
+      "max_abs_logit_diff": 0.0,
+      "passed": true
+    },
+    "hf_parity": {
+      "transformers": "5.27.1",
+      "sequence_length": 256,
+      "max_abs_logit_diff": 1.049041748046875e-05,
+      "logits_allclose_1e-4": true,
+      "greedy_tokens_compared": 110,
+      "greedy_tokens_identical": true
+    },
+    "checkpoint_tokenizers": {
+      "checkpoints": {
+        "best": {
+          "has_tokenizer": true,
+          "matches_dataset_tokenizer": true
+        },
+        "last": {
+          "has_tokenizer": true,
+          "matches_dataset_tokenizer": true
+        }
+      },
+      "passed": true
+    },
+    "resume_determinism": {
+      "steps": 40,
+      "interrupted_at": 20,
+      "max_abs_weight_diff": 0.0,
+      "weights_bit_identical": true,
+      "loss_curves_identical": true,
+      "final_loss": 5.6189,
+      "seconds": 38.5,
+      "passed": true
+    }
+  },
+  "inference": [
+    {
+      "kv_cache": true,
+      "gqa_impl": "native",
+      "prompt_tokens": 5,
+      "new_tokens": 200,
+      "runs": 5,
+      "ttft_ms_median": 7.81,
+      "decode_tok_per_s_median": 193.5,
+      "decode_tok_per_s_all": [
+        185.4,
+        187.2,
+        193.5,
+        195.9,
+        203.0
+      ],
+      "rss_after_model_load_mb": 743.0,
+      "peak_rss_mb": 743.0,
+      "output_sha256": "7e88ea6573f06d4a",
+      "identical_across_runs": true
+    },
+    {
+      "kv_cache": true,
+      "gqa_impl": "repeat",
+      "prompt_tokens": 5,
+      "new_tokens": 200,
+      "runs": 5,
+      "ttft_ms_median": 8.18,
+      "decode_tok_per_s_median": 178.9,
+      "decode_tok_per_s_all": [
+        177.1,
+        177.8,
+        178.9,
+        182.2,
+        186.0
+      ],
+      "rss_after_model_load_mb": 743.0,
+      "peak_rss_mb": 743.0,
+      "output_sha256": "7e88ea6573f06d4a",
+      "identical_across_runs": true
+    },
+    {
+      "kv_cache": false,
+      "gqa_impl": "native",
+      "prompt_tokens": 5,
+      "new_tokens": 200,
+      "runs": 5,
+      "ttft_ms_median": 8.18,
+      "decode_tok_per_s_median": 50.0,
+      "decode_tok_per_s_all": [
+        49.1,
+        49.6,
+        50.0,
+        50.1,
+        50.2
+      ],
+      "rss_after_model_load_mb": 743.0,
+      "peak_rss_mb": 743.0,
+      "output_sha256": "7e88ea6573f06d4a",
+      "identical_across_runs": true
+    },
+    {
+      "kv_cache": false,
+      "gqa_impl": "repeat",
+      "prompt_tokens": 5,
+      "new_tokens": 200,
+      "runs": 5,
+      "ttft_ms_median": 8.23,
+      "decode_tok_per_s_median": 49.7,
+      "decode_tok_per_s_all": [
+        49.5,
+        49.7,
+        49.7,
+        49.7,
+        50.0
+      ],
+      "rss_after_model_load_mb": 743.0,
+      "peak_rss_mb": 743.0,
+      "output_sha256": "7e88ea6573f06d4a",
+      "identical_across_runs": true
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time",
+      "seed": 0,
+      "temperature": 0.8,
+      "top_k": 50,
+      "top_p": 0.95,
+      "text": "Once upon a time, there was a little boy named Timmy. Timmy loved to play with his toys and run around outside. One day, Timmy's mom asked him to help her with the laundry. Timmy was so excited to help his mom.\n\nThey went to the bathroom and found a small bottle. Timmy held it up and showed his mom the bottle. His mom smiled and said, \"Wow, Timmy! You did a great job, Timmy!\" Timmy felt proud of himself for helping his mom and using the bottle. He was glad that his mom had helped him."
+    },
+    {
+      "prompt": "Lily found a shiny red ball in the park.",
+      "seed": 1,
+      "temperature": 0.8,
+      "top_k": 50,
+      "top_p": 0.95,
+      "text": "Lily found a shiny red ball in the park. She wanted to play with it, but she did not know how. She looked for it, but it was not there. She looked in the ball, but it was gone.\n\nLily said, \"What is this?\"\n\nHer mom said, \"That is my ball. It is too high. We need to find it.\"\n\nLily said, \"But it is not a ball. It is a toy. I will ask you when it is in the store.\"\n\nHer mom said, \"That is a good idea. You can choose whatever you want. Or you can buy your ball for your cars. Maybe you can find another toy later, if you want.\"\n\nLily said, \"Okay, I will find a good price for you.\"\n\nShe went to the store and saw a toy that she really wanted. She asked her mom, \"Can I have that one?\" Her mom said, \"No, it is my favorite toy.\"\n\n"
+    },
+    {
+      "prompt": "The little dog was sad because",
+      "seed": 2,
+      "temperature": 0.8,
+      "top_k": 50,
+      "top_p": 0.95,
+      "text": "The little dog was sad because he didn't have any friends to play with. He didn't have any friends to play with. He was walking down the street, when he saw a little bird with a broken wing. The bird's wing was sad and didn't know what to do. \n\nThe little bird wanted to help the bird and fly it up in the sky. The bird decided to fly to the bird's home. The bird was happy and grateful to have a new friend. \n\nThe little bird and the bird became best friends and played together every day. They learned that sharing was better than being selfish. The bird and the bird became good friends and played together every day. The end."
+    },
+    {
+      "prompt": "Tom and his mom went to the market.",
+      "seed": 3,
+      "temperature": 0.8,
+      "top_k": 50,
+      "top_p": 0.95,
+      "text": "Tom and his mom went to the market. Tom saw a big cart and asked his mom. His mom said, \"Tom, why are the cart not for sale?\"\n\nTom looked around and saw a man with a bag. The man looked sad and said, \"Why are you sad?\"\n\nTom said, \"I don't have any money. I don't have much money.\"\n\nThe man said, \"You have to wait and be kind.\"\n\nTom didn't like that. He thought it was silly and said, \"I don't have enough money. I have enough money to buy this big bag!\"\n\nTom was sad and said, \"I'm sorry, I'm sorry I gave you this bag.\"\n\nThe man smiled and said, \"It's okay. I forgive you. But you have to be kind and share.\"\n\nTom smiled and said, \"I love you too, Tom.\""
+    },
+    {
+      "prompt": "One day, a big storm came to the forest.",
+      "seed": 4,
+      "temperature": 0.8,
+      "top_k": 50,
+      "top_p": 0.95,
+      "text": "One day, a big storm came to the forest. The sun was very hot and the ground was starting to shake. The people inside were scared of the storm.\n\nThen, a kind boy came to the forest. He saw the storm and wanted to help. He quickly ran to the window and tried to get the hose out. He struggled and tried to push the door open. The door opened and out came a family of children.\n\nThe children were very happy to see the hose. They thanked them for their help. From that day on, the kind boy and the children became best friends. They played together every day and the gentle town was never a gloomy anymore."
+    }
+  ]
+}

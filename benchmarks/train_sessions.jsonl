@@ -1,0 +1,2 @@
+{"start_step": 0, "end_step": 1500, "duration_s": 5567.61, "tokens": 12288000, "tokens_per_s": 2207.1, "peak_rss_mb": 3928.9, "device": "cpu", "torch_threads": 2, "torch": "2.16.0+cpu", "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43", "resumed": false}
+{"start_step": 1500, "end_step": 3000, "duration_s": 5621.52, "tokens": 12288000, "tokens_per_s": 2185.9, "peak_rss_mb": 3929.8, "device": "cpu", "torch_threads": 2, "torch": "2.16.0+cpu", "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43", "resumed": true}

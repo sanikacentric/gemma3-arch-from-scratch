@@ -1,0 +1,7 @@
+{
+  "source": "roneneldan/TinyStories",
+  "documents": 199955,
+  "vocab_size": 8192,
+  "train_tokens": 44075443,
+  "val_tokens": 415249
+}
