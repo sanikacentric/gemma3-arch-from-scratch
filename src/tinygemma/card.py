@@ -11,7 +11,7 @@ def render_model_card(
     model: Gemma3, repo_id: str | None = None, train_config: dict | None = None
 ) -> str:
     c = model.cfg
-    repo_id = repo_id or "sanikacentric/tinygemma3"
+    repo_id = repo_id or "saisanirose/tinygemma3"
     n = model.num_params()
     tc = train_config or {}
     n_global = sum(t == "full_attention" for t in c.layer_types)

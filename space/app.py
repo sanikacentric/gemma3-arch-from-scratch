@@ -4,7 +4,7 @@ import gradio as gr
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-REPO = "sanikacentric/tinygemma3"
+REPO = "saisanirose/tinygemma3"
 tok = AutoTokenizer.from_pretrained(REPO)
 model = AutoModelForCausalLM.from_pretrained(REPO).eval()
 

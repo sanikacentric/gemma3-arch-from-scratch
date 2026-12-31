@@ -136,12 +136,12 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("export-hf", help="convert a checkpoint to a transformers Gemma3 folder")
     s.add_argument("--checkpoint", default="runs/tiny/best")
     s.add_argument("--out", default="hf_export")
-    s.add_argument("--repo-id", default="sanikacentric/tinygemma3")
+    s.add_argument("--repo-id", default="saisanirose/tinygemma3")
     s.set_defaults(fn=_export)
 
     s = sub.add_parser("push", help="upload an exported folder to the Hugging Face Hub")
     s.add_argument("--folder", default="hf_export")
-    s.add_argument("--repo-id", default="sanikacentric/tinygemma3")
+    s.add_argument("--repo-id", default="saisanirose/tinygemma3")
     s.add_argument("--private", action="store_true")
     s.set_defaults(fn=_push)
     return p

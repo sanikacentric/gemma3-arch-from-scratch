@@ -24,7 +24,7 @@ What I built:
 The part I'm proudest of is the parity test. A from-scratch model that only "looks like it
 works" teaches you less than one you can *prove* matches the reference.
 
-🤗 Model: https://huggingface.co/sanikacentric/tinygemma3
+🤗 Model: https://huggingface.co/saisanirose/tinygemma3
 💻 Code: https://github.com/sanikacentric/gemma3-from-scratch
 📄 Paper: Gemma 3 Technical Report (arXiv:2503.19786)
 

@@ -19,7 +19,7 @@ sample:
 	tinygemma generate --checkpoint runs/tiny/best --prompt "Once upon a time"
 
 export:
-	tinygemma export-hf --checkpoint runs/tiny/best --out hf_export --repo-id sanikacentric/tinygemma3
+	tinygemma export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/tinygemma3
 
 push: export
-	tinygemma push --folder hf_export --repo-id sanikacentric/tinygemma3
+	tinygemma push --folder hf_export --repo-id saisanirose/tinygemma3

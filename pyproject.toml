@@ -9,7 +9,7 @@ description = "The Gemma 3 decoder architecture, built from scratch in PyTorch, 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Sanika" }]
+authors = [{ name = "Sanika Tungare", email = "saisanirose@gmail.com" }]
 dependencies = [
   "torch>=2.5",  # enable_gqa in scaled_dot_product_attention
   "numpy",

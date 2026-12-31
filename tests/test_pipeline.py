@@ -84,7 +84,7 @@ def test_export_loads_in_transformers(run, tmp_path):
     from tinygemma.hf_export import export
 
     _, best = run
-    out = export(best, tmp_path / "hf", repo_id="sanikacentric/test")
+    out = export(best, tmp_path / "hf", repo_id="saisanirose/test")
     hf = AutoModelForCausalLM.from_pretrained(out).eval()
     tok = AutoTokenizer.from_pretrained(out)
     ids = tok("Once upon a time", return_tensors="pt").input_ids
@@ -92,4 +92,4 @@ def test_export_loads_in_transformers(run, tmp_path):
     ours = load_model(best).eval()
     with torch.no_grad():
         torch.testing.assert_close(ours(ids)[0], hf(input_ids=ids).logits, atol=1e-4, rtol=1e-4)
-    assert "sanikacentric/test" in (out / "README.md").read_text()
+    assert "saisanirose/test" in (out / "README.md").read_text()

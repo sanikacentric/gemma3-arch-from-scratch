@@ -1,7 +1,7 @@
 # TinyGemma: Gemma 3, built from scratch
 
 [![CI](https://github.com/sanikacentric/gemma3-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/sanikacentric/gemma3-from-scratch/actions)
-[![Model on HF](https://img.shields.io/badge/%F0%9F%A4%97-sanikacentric%2Ftinygemma3-yellow)](https://huggingface.co/sanikacentric/tinygemma3)
+[![Model on HF](https://img.shields.io/badge/%F0%9F%A4%97-saisanirose%2Ftinygemma3-yellow)](https://huggingface.co/saisanirose/tinygemma3)
 
 A from-scratch PyTorch implementation of Google DeepMind's **Gemma 3** decoder
 ([Gemma 3 Technical Report, arXiv:2503.19786](https://arxiv.org/abs/2503.19786)), trained
@@ -65,18 +65,20 @@ Training on a Mac: `--device mps` is picked automatically. Interrupted runs cont
 
 ## Publish to Hugging Face
 
+The model is published under the Hugging Face account `saisanirose`.
+
 ```bash
 huggingface-cli login
-tinygemma export-hf --checkpoint runs/tiny/best --out hf_export --repo-id sanikacentric/tinygemma3
-tinygemma push --folder hf_export --repo-id sanikacentric/tinygemma3
+tinygemma export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/tinygemma3
+tinygemma push --folder hf_export --repo-id saisanirose/tinygemma3
 ```
 
 Then anyone can run it with stock Transformers:
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
-tok = AutoTokenizer.from_pretrained("sanikacentric/tinygemma3")
-model = AutoModelForCausalLM.from_pretrained("sanikacentric/tinygemma3")
+tok = AutoTokenizer.from_pretrained("saisanirose/tinygemma3")
+model = AutoModelForCausalLM.from_pretrained("saisanirose/tinygemma3")
 ```
 
 **Demo Space:** create a Gradio Space on the free *CPU Basic* hardware and upload the three files in `space/`.
@@ -104,5 +106,10 @@ space/           Gradio demo for Hugging Face Spaces
 Architecture from the *Gemma 3 Technical Report* (Gemma Team, Google DeepMind, 2025,
 arXiv:2503.19786). Data: *TinyStories* (Eldan & Li, 2023, arXiv:2305.07759).
 This is an independent educational reimplementation. It is not affiliated with Google and uses no Google weights.
+
+## AI-assisted development
+
+This project was built with AI assistance (Anthropic's Claude), used for code generation,
+tests and documentation. Architecture choices, review, training runs and publishing are mine.
 
 License: Apache-2.0
