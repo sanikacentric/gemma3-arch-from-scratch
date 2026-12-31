@@ -1,0 +1,102 @@
+name: Train and benchmark on TinyStories
+
+# Runs on GitHub's free standard runner (public repository: no Actions charges).
+# Training is deliberately split in two: part 1 stops early, part 2 resumes from the
+# saved checkpoint, so every published model has gone through a real recovery.
+on:
+  workflow_dispatch:
+    inputs:
+      max_docs:
+        description: "TinyStories documents to download and tokenize"
+        default: "200000"
+      interrupt_at:
+        description: "Step at which part 1 stops (part 2 resumes from it)"
+        default: "1500"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install (CPU PyTorch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,data]"
+
+      - name: Hardware snapshot
+        run: |
+          mkdir -p artifacts
+          {
+            echo "runner: $RUNNER_NAME ($RUNNER_OS $RUNNER_ARCH)"
+            echo "nproc: $(nproc)"
+            lscpu | grep -E "Model name|^CPU\(s\)|Thread|Core|Socket|MHz" || true
+            free -h
+            df -h .
+            python -c "import torch, platform; print('python', platform.python_version(), 'torch', torch.__version__, 'threads', torch.get_num_threads())"
+          } | tee artifacts/hardware.txt
+
+      - name: Code quality and tests
+        run: |
+          ruff check src tests | tee artifacts/ruff.txt
+          ruff format --check src tests | tee -a artifacts/ruff.txt
+          pytest -q 2>&1 | tee artifacts/pytest.txt
+
+      - name: Download TinyStories and train the tokenizer
+        run: g3scratch prepare-data --out data --max-docs ${{ inputs.max_docs }} 2>&1 | tee artifacts/prepare.log
+
+      - name: Train part 1 (stops early to exercise recovery)
+        run: g3scratch train --config configs/tiny.yaml --stop-at ${{ inputs.interrupt_at }} 2>&1 | tee artifacts/train_part1.log
+
+      - name: Train part 2 (--resume from the part 1 checkpoint)
+        run: g3scratch train --config configs/tiny.yaml --resume 2>&1 | tee artifacts/train_part2.log
+
+      - name: Benchmarks and validation
+        run: g3scratch benchmark --checkpoint runs/tiny/best --data-dir data --out benchmarks 2>&1 | tee artifacts/benchmark.log
+
+      - name: Export to transformers Gemma3ForCausalLM
+        run: g3scratch export-hf --checkpoint runs/tiny/best --out hf_export --repo-id saisanirose/g3scratch-7m
+
+      - name: Check the export loads with stock transformers
+        run: |
+          python - <<'EOF' 2>&1 | tee artifacts/export_check.txt
+          import torch
+          from transformers import AutoModelForCausalLM, AutoTokenizer
+          tok = AutoTokenizer.from_pretrained("hf_export")
+          model = AutoModelForCausalLM.from_pretrained("hf_export").eval()
+          ids = tok("Once upon a time", return_tensors="pt").input_ids
+          torch.manual_seed(0)
+          out = model.generate(ids, max_new_tokens=80, do_sample=True, temperature=0.8, top_k=50)
+          print(type(model).__name__, model.config.model_type)
+          print(tok.decode(out[0], skip_special_tokens=True))
+          EOF
+
+      - name: Upload training run, benchmarks and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-run
+          retention-days: 30
+          path: |
+            runs/
+            benchmarks/
+            artifacts/
+            data/meta.json
+            data/tokenizer.json
+
+      - name: Upload Hugging Face export
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hf-export
+          retention-days: 30
+          path: hf_export/

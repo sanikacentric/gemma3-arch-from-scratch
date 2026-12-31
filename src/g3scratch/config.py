@@ -1,8 +1,8 @@
-"""Model configuration for TinyGemma, a from-scratch Gemma 3 text decoder.
+"""Model configuration for G3Scratch, a from-scratch Gemma 3 text decoder.
 
 Every field maps 1:1 to a knob described in the Gemma 3 technical report
 (Gemma Team, Google DeepMind, 2025, arXiv:2503.19786) and to the matching
-field of Hugging Face's ``Gemma3TextConfig`` (see ``tinygemma.hf_export``).
+field of Hugging Face's ``Gemma3TextConfig`` (see ``g3scratch.hf_export``).
 """
 
 from __future__ import annotations
@@ -36,6 +36,9 @@ class GemmaConfig:
     query_pre_attn_scalar: int | None = None  # defaults to head_dim
     init_std: float = 0.02
     dropout: float = 0.0
+    # "native": PyTorch broadcasts shared K/V heads (enable_gqa=True, no copies).
+    # "repeat": explicit repeat_interleave of K/V (the classic way; kept for benchmarking).
+    gqa_impl: str = "native"
 
     # Special token ids (Gemma convention)
     pad_token_id: int = 0
@@ -51,6 +54,8 @@ class GemmaConfig:
             raise ValueError("n_heads must be divisible by n_kv_heads")
         if self.head_dim % 2 != 0:
             raise ValueError("head_dim must be even for RoPE")
+        if self.gqa_impl not in ("native", "repeat"):
+            raise ValueError("gqa_impl must be 'native' or 'repeat'")
         if self.global_every < 1:
             raise ValueError("global_every must be >= 1")
 

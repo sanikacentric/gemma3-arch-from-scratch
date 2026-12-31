@@ -1,4 +1,4 @@
-"""Command-line interface: `tinygemma <command>`."""
+"""Command-line interface: `g3scratch <command>`."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def _train(a) -> None:
     tc = TrainConfig.from_yaml(
         a.config, max_steps=a.max_steps, device=a.device, data_dir=a.data_dir, out_dir=a.out_dir
     )
-    train(tc, resume=a.resume)
+    train(tc, resume=a.resume, stop_at=a.stop_at)
 
 
 def _generate(a) -> None:
@@ -83,6 +83,13 @@ def _generate(a) -> None:
     print()
 
 
+def _benchmark(a) -> None:
+    from .bench import run_all
+
+    res = run_all(a.checkpoint, a.data_dir, a.out, run_dir=a.run_dir, resume_steps=a.resume_steps)
+    print(f"wrote {a.out}/results.json (val ppl {res['eval']['val']['perplexity']})")
+
+
 def _export(a) -> None:
     from .hf_export import export
 
@@ -96,7 +103,7 @@ def _push(a) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="tinygemma", description="Gemma 3, built from scratch.")
+    p = argparse.ArgumentParser(prog="g3scratch", description="Gemma 3, built from scratch.")
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -120,6 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--data-dir")
     s.add_argument("--out-dir")
     s.add_argument("--resume", action="store_true")
+    s.add_argument("--stop-at", type=int, help="stop at this step (resume later with --resume)")
     s.set_defaults(fn=_train)
 
     s = sub.add_parser("generate", help="sample text from a checkpoint")
@@ -133,15 +141,23 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--device", default="auto")
     s.set_defaults(fn=_generate)
 
+    s = sub.add_parser("benchmark", help="measure and validate a trained checkpoint")
+    s.add_argument("--checkpoint", default="runs/tiny/best")
+    s.add_argument("--data-dir", default="data")
+    s.add_argument("--run-dir", default=None, help="folder with metrics.jsonl (default: parent)")
+    s.add_argument("--out", default="benchmarks")
+    s.add_argument("--resume-steps", type=int, default=40)
+    s.set_defaults(fn=_benchmark)
+
     s = sub.add_parser("export-hf", help="convert a checkpoint to a transformers Gemma3 folder")
     s.add_argument("--checkpoint", default="runs/tiny/best")
     s.add_argument("--out", default="hf_export")
-    s.add_argument("--repo-id", default="saisanirose/tinygemma3")
+    s.add_argument("--repo-id", default="saisanirose/g3scratch-7m")
     s.set_defaults(fn=_export)
 
     s = sub.add_parser("push", help="upload an exported folder to the Hugging Face Hub")
     s.add_argument("--folder", default="hf_export")
-    s.add_argument("--repo-id", default="saisanirose/tinygemma3")
+    s.add_argument("--repo-id", default="saisanirose/g3scratch-7m")
     s.add_argument("--private", action="store_true")
     s.set_defaults(fn=_push)
     return p

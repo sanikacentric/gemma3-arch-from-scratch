@@ -1,8 +1,8 @@
 import pytest
 import torch
 
-from tinygemma import Gemma3, GemmaConfig, KVCache
-from tinygemma.model import RMSNorm
+from g3scratch import Gemma3, GemmaConfig, KVCache
+from g3scratch.model import RMSNorm
 
 
 def tiny_cfg(**kw) -> GemmaConfig:
@@ -114,3 +114,27 @@ def test_rejects_positions_past_max_seq_len():
     m = Gemma3(tiny_cfg(max_seq_len=16))
     with pytest.raises(ValueError):
         m(torch.zeros(1, 17, dtype=torch.long))
+
+
+def test_native_gqa_matches_explicit_kv_repeat():
+    m = Gemma3(tiny_cfg(n_heads=4, n_kv_heads=1)).eval()
+    x = torch.randint(0, 97, (2, 30))
+    native, _ = m(x)
+    m.cfg.gqa_impl = "repeat"
+    repeat, _ = m(x)
+    torch.testing.assert_close(native, repeat, atol=1e-6, rtol=1e-5)
+
+
+def test_generation_identical_with_and_without_kv_cache():
+    from g3scratch.generate import generate
+
+    m = Gemma3(tiny_cfg()).eval()
+    x = torch.randint(3, 97, (1, 4))
+    a = generate(m, x, max_new_tokens=30, temperature=0, stop_on_eos=False, use_cache=True)
+    b = generate(m, x, max_new_tokens=30, temperature=0, stop_on_eos=False, use_cache=False)
+    assert a == b
+
+
+def test_rejects_unknown_gqa_impl():
+    with pytest.raises(ValueError):
+        tiny_cfg(gqa_impl="fast")

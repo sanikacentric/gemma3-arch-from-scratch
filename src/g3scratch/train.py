@@ -7,6 +7,8 @@ import contextlib
 import json
 import logging
 import math
+import platform
+import resource
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -66,6 +68,12 @@ def pick_device(pref: str = "auto") -> str:
     if torch.backends.mps.is_available():
         return "mps"
     return "cpu"
+
+
+def peak_rss_mb() -> float:
+    """Peak resident memory of this process so far (Linux reports KiB, macOS bytes)."""
+    r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return r / (1024 * 1024) if platform.system() == "Darwin" else r / 1024
 
 
 def lr_at(step: int, tc: TrainConfig) -> float:
@@ -192,6 +200,7 @@ def train(tc: TrainConfig, resume: bool = False, stop_at: int | None = None) -> 
     )
 
     metrics = (out / "metrics.jsonl").open("a")
+    session_start = time.time()
     t0 = time.time()
 
     model.train()
@@ -232,7 +241,8 @@ def train(tc: TrainConfig, resume: bool = False, stop_at: int | None = None) -> 
             if val < best_val:
                 best_val = val
                 save_checkpoint(out / "best", model, tc=tc, tokenizer=tok_path)
-        if (step + 1) % tc.save_every == 0 or step + 1 == tc.max_steps:
+        stopping = stop_at is not None and step + 1 == stop_at
+        if (step + 1) % tc.save_every == 0 or step + 1 == tc.max_steps or stopping:
             extra = {
                 "best_val": best_val,
                 "train_rng": train_stream.rng.bit_generator.state,
@@ -244,5 +254,23 @@ def train(tc: TrainConfig, resume: bool = False, stop_at: int | None = None) -> 
         metrics.flush()
 
     metrics.close()
+    end_step = min(tc.max_steps, stop_at or tc.max_steps)
+    duration = time.time() - session_start
+    tokens = (end_step - start_step) * tc.batch_size * tc.grad_accum * tc.seq_len
+    session = {
+        "start_step": start_step,
+        "end_step": end_step,
+        "duration_s": round(duration, 2),
+        "tokens": tokens,
+        "tokens_per_s": round(tokens / duration, 1) if duration > 0 else None,
+        "peak_rss_mb": round(peak_rss_mb(), 1),
+        "device": str(device),
+        "torch_threads": torch.get_num_threads(),
+        "torch": torch.__version__,
+        "platform": platform.platform(),
+        "resumed": bool(resume and start_step > 0),
+    }
+    with (out / "train_sessions.jsonl").open("a") as f:
+        f.write(json.dumps(session) + "\n")
     log.info("done. best val_loss=%.4f -> %s", best_val, out / "best")
     return out / "best"

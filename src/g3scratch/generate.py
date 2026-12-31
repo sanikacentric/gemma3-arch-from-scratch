@@ -40,11 +40,17 @@ def stream(
     top_k: int | None = 50,
     top_p: float | None = 0.95,
     stop_on_eos: bool = True,
+    use_cache: bool = True,
 ) -> Iterator[int]:
-    """Yield new token ids one at a time (batch size 1)."""
+    """Yield new token ids one at a time (batch size 1).
+
+    use_cache=False re-runs the whole sequence for every new token. It exists only
+    to measure what the KV cache saves; outputs are identical.
+    """
     model.eval()
-    cache = KVCache(model.cfg.n_layers)
     limit = model.cfg.max_seq_len - input_ids.shape[1]
+    cache = KVCache(model.cfg.n_layers) if use_cache else None
+    seq = input_ids
     logits, _ = model(input_ids, cache=cache)  # prefill
     for _ in range(min(max_new_tokens, limit)):
         nxt = sample_next(logits[:, -1, :], temperature, top_k, top_p)
@@ -52,7 +58,11 @@ def stream(
         if stop_on_eos and tok == model.cfg.eos_token_id:
             return
         yield tok
-        logits, _ = model(nxt, cache=cache)  # decode one token
+        if use_cache:
+            logits, _ = model(nxt, cache=cache)  # decode one token
+        else:
+            seq = torch.cat([seq, nxt], dim=1)
+            logits, _ = model(seq)  # recompute everything
 
 
 def generate(model: Gemma3, input_ids: torch.Tensor, **kwargs) -> list[int]:

@@ -5,8 +5,8 @@ import json
 import pytest
 import torch
 
-from tinygemma.data import prepare
-from tinygemma.train import TrainConfig, load_model, train
+from g3scratch.data import prepare
+from g3scratch.train import TrainConfig, load_model, train
 
 STORY = "The little dog ran to the park. It saw a bird and barked. Then it went home happy."
 
@@ -62,3 +62,19 @@ def test_every_checkpoint_has_its_tokenizer(data_dir, tmp_path):
     train(cfg(data_dir, out, 10))  # stops right after the first eval/save
     for d in ("best", "last"):
         assert (out / d / "tokenizer.json").exists()
+
+
+def test_resume_from_stop_point_not_on_a_save_step(data_dir, tmp_path):
+    # Regression: --stop-at 15 with save_every=10 used to resume from step 10.
+    straight = tmp_path / "straight"
+    train(cfg(data_dir, straight, 30))
+    split = tmp_path / "split"
+    train(cfg(data_dir, split, 30), stop_at=15)
+    state = torch.load(split / "last" / "trainer_state.pt", weights_only=False)
+    assert state["step"] == 15
+    train(cfg(data_dir, split, 30), resume=True)
+    a, b = load_model(straight / "last"), load_model(split / "last")
+    for (name, pa), (_, pb) in zip(a.state_dict().items(), b.state_dict().items(), strict=True):
+        torch.testing.assert_close(pa, pb, msg=f"weights differ at {name}")
+    sessions = [json.loads(x) for x in (split / "train_sessions.jsonl").read_text().splitlines()]
+    assert [(s["start_step"], s["end_step"]) for s in sessions] == [(0, 15), (15, 30)]

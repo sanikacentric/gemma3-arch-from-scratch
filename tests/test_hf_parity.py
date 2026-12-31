@@ -5,8 +5,8 @@ import torch
 
 transformers = pytest.importorskip("transformers")
 
-from tinygemma import Gemma3, GemmaConfig  # noqa: E402
-from tinygemma.hf_export import from_hf, to_hf  # noqa: E402
+from g3scratch import Gemma3, GemmaConfig  # noqa: E402
+from g3scratch.hf_export import from_hf, to_hf  # noqa: E402
 
 
 def cfg() -> GemmaConfig:
@@ -46,15 +46,17 @@ def test_logits_match_transformers_gemma3():
 
 @torch.no_grad()
 def test_hf_generate_matches_our_greedy_decode():
-    from tinygemma.generate import generate
+    from g3scratch.generate import generate
 
     torch.manual_seed(1)
     ours = Gemma3(cfg()).eval()
     _randomise_norms(ours)
     theirs = to_hf(ours)
     x = torch.randint(3, 128, (1, 5))
-    mine = generate(ours, x, max_new_tokens=20, temperature=0, stop_on_eos=False)
-    ref = theirs.generate(x, max_new_tokens=20, do_sample=False, min_new_tokens=20)[0, 5:].tolist()
+    eos = ours.cfg.eos_token_id
+    mine = generate(ours, x, max_new_tokens=20, temperature=0, stop_on_eos=True)
+    ref = theirs.generate(x, max_new_tokens=20, do_sample=False, eos_token_id=eos)[0, 5:].tolist()
+    ref = ref[: ref.index(eos)] if eos in ref else ref
     assert mine == ref
 
 
