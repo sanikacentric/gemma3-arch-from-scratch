@@ -28,7 +28,7 @@ Model:   (your sample here after training)
 | `(1 + w)` RMSNorm, zero-initialised | `RMSNorm` |
 | GeGLU feed-forward (tanh GELU) | `GeGLU` |
 | √d-scaled embeddings, tied output head | `Gemma3.embed_scale`, `lm_head_weight` |
-| Grouped-query attention, decoupled `head_dim` | `Attention` |
+| Grouped-query attention (no K/V copies, via `enable_gqa`), decoupled `head_dim` | `Attention` |
 | KV cache that keeps only the window for local layers | `LayerCache.update` |
 
 Full walkthrough, including how Gemma 3 differs from Mistral 7B: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
@@ -37,11 +37,11 @@ Full walkthrough, including how Gemma 3 differs from Mistral 7B: **[docs/ARCHITE
 
 - Installable package with a `tinygemma` CLI (`info`, `prepare-data`, `train`, `generate`, `export-hf`, `push`)
 - YAML training configs; AdamW with warmup + cosine decay, gradient accumulation, clipping, bf16 autocast, optional `torch.compile`
-- Resumable checkpoints in `safetensors`; best-by-validation checkpoint; JSONL metrics
+- Checkpoints in `safetensors`; resuming restores optimizer, RNG and best-loss state, so an interrupted run ends bit-for-bit identical to an uninterrupted one; every checkpoint folder includes its tokenizer; JSONL metrics
 - Byte-level BPE tokenizer trained from scratch, saved as `tokenizer.json`
 - Export to 🤗 Transformers so anyone can `AutoModelForCausalLM.from_pretrained(...)`, plus an auto-generated model card
 - Weight import *from* Transformers (e.g. load `google/gemma-3-270m` into this code)
-- 16 tests: causality, sliding-window receptive field, KV-cache equivalence, overfitting, HF parity, end-to-end pipeline
+- 19 tests: causality, sliding-window receptive field, KV-cache equivalence, overfitting, HF parity, end-to-end pipeline, and exact resume after interruption
 - GitHub Actions CI (ruff + pytest on Python 3.10 / 3.12) and a Gradio demo Space
 
 ## Quick start
@@ -50,7 +50,7 @@ Full walkthrough, including how Gemma 3 differs from Mistral 7B: **[docs/ARCHITE
 git clone https://github.com/sanikacentric/gemma3-from-scratch && cd gemma3-from-scratch
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,data]"
-pytest -q                          # 16 passed
+pytest -q                          # 19 passed
 
 tinygemma info --preset tiny       # 7.8M params, layer pattern L L L L L G
 tinygemma prepare-data --out data  # downloads TinyStories, trains an 8k BPE tokenizer

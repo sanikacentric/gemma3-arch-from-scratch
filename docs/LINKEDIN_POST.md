@@ -19,7 +19,7 @@ What I built:
 ✅ A sliding-window-aware KV cache
 ✅ A parity test against Hugging Face's reference Gemma 3: same logits, same generated tokens
 ✅ Published on Hugging Face, so it loads with one line of `transformers`
-✅ CLI, configs, checkpoints, CI and 16 tests, built like production code rather than a notebook
+✅ CLI, configs, exact-resume checkpoints, CI and 19 tests, built like production code rather than a notebook
 
 The part I'm proudest of is the parity test. A from-scratch model that only "looks like it
 works" teaches you less than one you can *prove* matches the reference.

@@ -144,12 +144,8 @@ class Attention(nn.Module):
         if self.window is not None:
             mask &= diff < self.window
 
-        # Grouped-query attention: share each KV head across n_heads / n_kv query heads.
-        rep = self.n_heads // self.n_kv
-        if rep > 1:
-            k = k.repeat_interleave(rep, dim=1)
-            v = v.repeat_interleave(rep, dim=1)
-
+        # Grouped-query attention: each KV head serves n_heads / n_kv query heads.
+        # enable_gqa lets PyTorch broadcast K/V instead of copying them in memory.
         out = F.scaled_dot_product_attention(
             q,
             k,
@@ -157,6 +153,7 @@ class Attention(nn.Module):
             attn_mask=mask,
             dropout_p=self.cfg.dropout if self.training else 0.0,
             scale=self.scale,
+            enable_gqa=self.n_heads != self.n_kv,
         )
         out = out.transpose(1, 2).reshape(B, T, self.n_heads * self.hd)
         return self.o_proj(out)

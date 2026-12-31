@@ -90,13 +90,32 @@ def make_optimizer(model: Gemma3, tc: TrainConfig) -> torch.optim.Optimizer:
 # ------------------------------------------------------------------ checkpoints
 
 
-def save_checkpoint(path: Path, model: Gemma3, opt=None, step: int = 0, tc=None) -> None:
+def save_checkpoint(
+    path: Path,
+    model: Gemma3,
+    opt=None,
+    step: int = 0,
+    tc=None,
+    tokenizer: Path | None = None,
+    extra: dict | None = None,
+) -> None:
+    """Write a self-contained checkpoint folder.
+
+    Every folder gets the tokenizer, so `best/` is usable by `generate` even if the run
+    is interrupted. `last/` also gets `trainer_state.pt` (optimizer, step, best loss and
+    RNG states) so `--resume` continues exactly where the run stopped.
+    """
     path.mkdir(parents=True, exist_ok=True)
     state = {k: v.contiguous() for k, v in model.state_dict().items()}
     save_file(state, path / "model.safetensors")
     model.cfg.save(path / "config.json")
+    if tokenizer is not None and tokenizer.exists():
+        (path / "tokenizer.json").write_bytes(tokenizer.read_bytes())
     if opt is not None:
-        torch.save({"optimizer": opt.state_dict(), "step": step}, path / "trainer_state.pt")
+        torch.save(
+            {"optimizer": opt.state_dict(), "step": step, **(extra or {})},
+            path / "trainer_state.pt",
+        )
     if tc is not None:
         (path / "train_config.json").write_text(json.dumps(asdict(tc), indent=2))
 
@@ -124,7 +143,9 @@ def evaluate(model, stream: TokenStream, tc: TrainConfig, device, ctx) -> float:
     return sum(losses) / len(losses)
 
 
-def train(tc: TrainConfig, resume: bool = False) -> Path:
+def train(tc: TrainConfig, resume: bool = False, stop_at: int | None = None) -> Path:
+    """Train per `tc`. `stop_at` halts early without changing the LR schedule
+    (used to test interruption + `--resume`)."""
     torch.manual_seed(tc.seed)
     device = pick_device(tc.device)
     out = Path(tc.out_dir)
@@ -140,13 +161,25 @@ def train(tc: TrainConfig, resume: bool = False) -> Path:
     model = Gemma3(cfg).to(device)
     opt = make_optimizer(model, tc)
     start_step = 0
+    best_val = float("inf")
     last = out / "last"
+    tok_path = Path(tc.data_dir) / "tokenizer.json"
+    train_stream = TokenStream(Path(tc.data_dir) / "train.bin", tc.seq_len, tc.seed)
+    val_stream = TokenStream(Path(tc.data_dir) / "val.bin", tc.seq_len, tc.seed + 1)
+
     if resume and (last / "trainer_state.pt").exists():
         model.load_state_dict(load_file(last / "model.safetensors", device=str(device)))
-        st = torch.load(last / "trainer_state.pt", map_location=device)
+        st = torch.load(last / "trainer_state.pt", map_location=device, weights_only=False)
         opt.load_state_dict(st["optimizer"])
         start_step = st["step"]
-        log.info("resumed from step %d", start_step)
+        # Restore everything that affects what happens next, so a resumed run is
+        # identical to one that never stopped.
+        best_val = st.get("best_val", best_val)
+        if "train_rng" in st:
+            train_stream.rng.bit_generator.state = st["train_rng"]
+            val_stream.rng.bit_generator.state = st["val_rng"]
+            torch.set_rng_state(st["torch_rng"])
+        log.info("resumed from step %d (best val_loss %.4f)", start_step, best_val)
 
     log.info("device=%s params=%.2fM layers=%s", device, model.num_params() / 1e6, cfg.layer_types)
     fwd = torch.compile(model) if tc.compile else model
@@ -158,14 +191,11 @@ def train(tc: TrainConfig, resume: bool = False) -> Path:
         else contextlib.nullcontext()
     )
 
-    train_stream = TokenStream(Path(tc.data_dir) / "train.bin", tc.seq_len, tc.seed)
-    val_stream = TokenStream(Path(tc.data_dir) / "val.bin", tc.seq_len, tc.seed + 1)
     metrics = (out / "metrics.jsonl").open("a")
-    best_val = float("inf")
     t0 = time.time()
 
     model.train()
-    for step in range(start_step, tc.max_steps):
+    for step in range(start_step, min(tc.max_steps, stop_at or tc.max_steps)):
         lr = lr_at(step, tc)
         for g in opt.param_groups:
             g["lr"] = lr
@@ -201,16 +231,18 @@ def train(tc: TrainConfig, resume: bool = False) -> Path:
             log.info("step %d | val_loss %.4f | ppl %.1f", step + 1, val, math.exp(val))
             if val < best_val:
                 best_val = val
-                save_checkpoint(out / "best", model, tc=tc)
+                save_checkpoint(out / "best", model, tc=tc, tokenizer=tok_path)
         if (step + 1) % tc.save_every == 0 or step + 1 == tc.max_steps:
-            save_checkpoint(last, model, opt, step + 1, tc)
+            extra = {
+                "best_val": best_val,
+                "train_rng": train_stream.rng.bit_generator.state,
+                "val_rng": val_stream.rng.bit_generator.state,
+                "torch_rng": torch.get_rng_state(),
+            }
+            save_checkpoint(last, model, opt, step + 1, tc, tokenizer=tok_path, extra=extra)
         metrics.write(json.dumps(rec) + "\n")
         metrics.flush()
 
     metrics.close()
-    tok_src = Path(tc.data_dir) / "tokenizer.json"
-    for d in ("best", "last"):
-        if (out / d).exists():
-            (out / d / "tokenizer.json").write_bytes(tok_src.read_bytes())
     log.info("done. best val_loss=%.4f -> %s", best_val, out / "best")
     return out / "best"
