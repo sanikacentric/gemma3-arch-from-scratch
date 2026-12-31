@@ -134,7 +134,12 @@ def _hf_tokenizer(tokenizer_json: Path):
     )
 
 
-def export(ckpt_dir: str | Path, out_dir: str | Path, repo_id: str | None = None) -> Path:
+def export(
+    ckpt_dir: str | Path,
+    out_dir: str | Path,
+    repo_id: str | None = None,
+    results: str | Path | None = None,
+) -> Path:
     from .card import render_model_card
     from .train import load_model
 
@@ -154,6 +159,8 @@ def export(ckpt_dir: str | Path, out_dir: str | Path, repo_id: str | None = None
     for name in ("train_config.json",):
         if (ckpt / name).exists():
             stats["train_config"] = json.loads((ckpt / name).read_text())
+    if results and Path(results).exists():
+        stats["results"] = json.loads(Path(results).read_text())
     (out / "README.md").write_text(render_model_card(model, repo_id=repo_id, **stats))
     assert (PAD_ID, EOS_ID, BOS_ID) == (
         model.cfg.pad_token_id,

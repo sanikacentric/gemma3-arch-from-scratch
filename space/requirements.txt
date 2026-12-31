@@ -1,3 +1,4 @@
-transformers>=4.50
-torch
-gradio>=4
+# Pinned to versions inside Hugging Face's ZeroGPU support range and tested together.
+torch==2.13.0
+transformers==5.27.1
+spaces

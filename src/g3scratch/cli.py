@@ -93,7 +93,7 @@ def _benchmark(a) -> None:
 def _export(a) -> None:
     from .hf_export import export
 
-    print(f"exported to {export(a.checkpoint, a.out, repo_id=a.repo_id)}")
+    print(f"exported to {export(a.checkpoint, a.out, repo_id=a.repo_id, results=a.results)}")
 
 
 def _push(a) -> None:
@@ -152,6 +152,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("export-hf", help="convert a checkpoint to a transformers Gemma3 folder")
     s.add_argument("--checkpoint", default="runs/tiny/best")
     s.add_argument("--out", default="hf_export")
+    s.add_argument(
+        "--results",
+        default=None,
+        help="benchmarks/results.json to put measured numbers in the card",
+    )
     s.add_argument("--repo-id", default="saisanirose/g3scratch-7m")
     s.set_defaults(fn=_export)
 

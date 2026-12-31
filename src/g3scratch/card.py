@@ -1,14 +1,68 @@
-"""Hugging Face model card generator."""
+"""Hugging Face model card generator.
+
+Measured numbers (quality, speed, validation) are copied from the benchmark
+results.json when one is passed; the card never contains estimates.
+"""
 
 from __future__ import annotations
 
 from .model import Gemma3
 
 GITHUB = "https://github.com/sanikacentric/gemma3-arch-from-scratch"
+SPACE = "https://huggingface.co/spaces/saisanirose/g3scratch-demo"
+
+
+def _results_section(res: dict | None) -> str:
+    if not res:
+        return ""
+    ev, v = res["eval"], res["validation"]
+    inf = {(x["kv_cache"], x["gqa_impl"]): x for x in res["inference"]}
+    cached = inf[(True, "native")]
+    hw = res["hardware"]
+    hp, rd = v["hf_parity"], v["resume_determinism"]
+    lines = [
+        "## Measured results",
+        "",
+        f"Measured on a GitHub Actions `ubuntu-latest` runner ({hw.get('cpu', 'CPU')}, "
+        f"{hw.get('logical_cpus')} vCPUs, CPU only). Raw data and method: "
+        f"[BENCHMARKS.md]({GITHUB}/blob/main/docs/BENCHMARKS.md).",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| Validation loss / perplexity (held-out TinyStories) | {ev['val']['loss']} / {ev['val']['perplexity']} |",
+        f"| Training loss / perplexity | {ev['train']['loss']} / {ev['train']['perplexity']} |",
+    ]
+    if "training_duration_s" in res:
+        lines.append(
+            f"| Training time / tokens seen | {res['training_duration_s'] / 3600:.2f} h / {res['training_tokens']:,} |"
+        )
+    lines += [
+        f"| Decode speed, batch 1, KV cache on (CPU) | {cached['decode_tok_per_s_median']:,.0f} tokens/s |",
+        f"| Time to first token (CPU) | {cached['ttft_ms_median']:.1f} ms |",
+        f"| Logit parity vs transformers `Gemma3ForCausalLM` | max abs diff {hp['max_abs_logit_diff']:.1e} |",
+        f"| Greedy decoding identical to `transformers.generate()` | {'yes' if hp['greedy_tokens_identical'] else 'no'} ({hp['greedy_tokens_compared']} tokens) |",
+        f"| Interrupted + resumed training is bit-identical | {'yes' if rd['passed'] else 'no'} |",
+        "",
+    ]
+    if res.get("samples"):
+        s = res["samples"][0]
+        lines += [
+            "## Sample (unedited)",
+            "",
+            f"Prompt `{s['prompt']}`, temperature {s['temperature']}, top-k {s['top_k']}, "
+            f"top-p {s['top_p']}, seed {s['seed']}:",
+            "",
+            "> " + s["text"].replace("\n", "\n> "),
+            "",
+        ]
+    return "\n".join(lines)
 
 
 def render_model_card(
-    model: Gemma3, repo_id: str | None = None, train_config: dict | None = None
+    model: Gemma3,
+    repo_id: str | None = None,
+    train_config: dict | None = None,
+    results: dict | None = None,
 ) -> str:
     c = model.cfg
     repo_id = repo_id or "saisanirose/g3scratch-7m"
@@ -19,26 +73,30 @@ def render_model_card(
 license: apache-2.0
 library_name: transformers
 pipeline_tag: text-generation
+language:
+  - en
 tags:
   - gemma3
   - from-scratch
   - educational
   - pytorch
+  - tinystories
 datasets:
   - roneneldan/TinyStories
 ---
 
-# G3Scratch — Gemma 3, built from scratch
+# G3Scratch-7M — the Gemma 3 architecture, built from scratch
 
-A {n / 1e6:.1f}M-parameter language model that reimplements the **Gemma 3** decoder
-architecture (Gemma Team, Google DeepMind, 2025, [arXiv:2503.19786](https://arxiv.org/abs/2503.19786))
-from first principles in plain PyTorch, then trained from random weights.
+A {n / 1e6:.1f}M-parameter language model that reimplements Google DeepMind's **Gemma 3**
+decoder architecture ([Gemma 3 Technical Report, arXiv:2503.19786](https://arxiv.org/abs/2503.19786))
+from first principles in plain PyTorch, then trains it from random weights on TinyStories.
 
-The weights are saved in the standard `Gemma3ForCausalLM` format, so they load with
-stock 🤗 Transformers. The implementation's outputs match the reference
-`transformers` Gemma 3 code to within float32 rounding (see the parity test in the repo).
+The weights are stored in the standard `Gemma3ForCausalLM` format (`model_type: gemma3_text`),
+so they load with stock 🤗 Transformers. A test in the repository checks that the from-scratch
+code and the Transformers implementation produce the same logits and the same greedy text.
 
-**Code:** {GITHUB}
+- **Code, tests and benchmarks:** {GITHUB}
+- **Try it:** {SPACE}
 
 ## Quick start
 
@@ -73,16 +131,24 @@ sliding-window-aware KV cache.
 
 ## Training
 
-- Data: TinyStories (synthetic short children's stories)
-- Steps: {tc.get("max_steps", "n/a")} · batch {tc.get("batch_size", "n/a")} × seq {tc.get("seq_len", "n/a")}
-- Optimizer: AdamW, warmup + cosine decay, peak LR {tc.get("lr", "n/a")}
+- Data: TinyStories (synthetic short children's stories; Eldan & Li, 2023, arXiv:2305.07759)
+- Steps: {tc.get("max_steps", "n/a")} · batch {tc.get("batch_size", "n/a")} × sequence {tc.get("seq_len", "n/a")}
+- Optimizer: AdamW, linear warm-up then cosine decay, peak LR {tc.get("lr", "n/a")}
+- Compute: one free GitHub Actions CPU runner, no GPU
 
+{_results_section(results)}
 ## Limitations
 
-This is an educational model. It writes simple English stories and knows nothing
-else; it is not instruction-tuned and should not be used for factual answers.
-It is an independent reimplementation, not affiliated with or endorsed by Google,
-and it uses no Google weights.
+This is an educational model. It writes simple English children's stories and knows nothing
+else; it is not instruction-tuned and must not be used for factual answers. With 7.8M parameters
+it often loses track of characters and plot. It is an independent reimplementation of the
+architecture, not affiliated with or endorsed by Google, and it uses no Google weights.
+
+## Acknowledgements
+
+Architecture: Gemma Team, Google DeepMind. Data: TinyStories (Eldan & Li). Built with AI
+assistance (Anthropic's Claude) for code, tests and documentation; design review, training and
+publishing by the author.
 
 ## Citation
 
